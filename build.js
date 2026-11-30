@@ -31,7 +31,7 @@ const BRAND_FOOTER = 'Decision Atlas by AndMaverick LLC. MIT licensed.';
 
 const VARIANTS = {
   main: { file: 'index.html', leadin: '', note: "''", blocks: 'direct', title: BRAND_TITLE, eyebrow: 'AndMaverick', footer: BRAND_FOOTER, pay: PAY_DIRECT, mail: MAIL_DIRECT, book: "''" },
-  leland: { file: path.join('leland', 'index.html'), leadin: LELAND_LEADIN, note: "''", blocks: 'leland', title: 'The Decision Atlas | Andrew Quillen on Leland', eyebrow: 'A decision exercise on Leland', footer: 'The Decision Atlas by Andrew Quillen, coach on Leland. MIT licensed.', pay: PAY_NONE, mail: "''", book: "'https://www.joinleland.com/coach/andrew-quillen/ai-services'" },
+  leland: { file: path.join('leland', 'index.html'), leadin: LELAND_LEADIN, note: "''", blocks: 'leland', title: 'The Decision Atlas | Andrew Quillen on Leland', eyebrow: 'A decision exercise for Leland clients', footer: 'The Decision Atlas by Andrew Quillen, coach on Leland. MIT licensed.', pay: PAY_NONE, mail: "''", book: "'https://www.joinleland.com/coach/andrew-quillen/ai-services'" },
   mao: { file: path.join('mao', 'index.html'), leadin: MAO_LEADIN, note: MAO_NOTE, blocks: 'direct', title: BRAND_TITLE, eyebrow: 'AndMaverick', footer: BRAND_FOOTER, pay: PAY_DIRECT, mail: MAIL_DIRECT, book: "''" }
 };
 
