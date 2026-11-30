@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Decision Workbench</title>
+<meta name="description" content="Decide whether to build, buy, redesign the workflow, or stop, before the spend. Runs entirely in your browser.">
+<style>
+:root{
+  --bg:#f6f4ef; --surface:#fffdf9; --ink:#1c1b19; --muted:#605d56; --line:#d9d4c8;
+  --accent:#0e5c57; --accent-ink:#ffffff; --focus:#0e5c57;
+  --ok-bg:#e3f1e6; --ok-ink:#17512a; --warn-bg:#fbefd2; --warn-ink:#6a4a00;
+  --bad-bg:#f6e0dc; --bad-ink:#7a2217; --idle-bg:#ebe8e0; --idle-ink:#4a4740;
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#131312; --surface:#1b1b19; --ink:#ece9e1; --muted:#a8a498; --line:#363530;
+    --accent:#58b8b0; --accent-ink:#0c1514; --focus:#58b8b0;
+    --ok-bg:#183222; --ok-ink:#a6dcb4; --warn-bg:#3a2e0e; --warn-ink:#f0cf86;
+    --bad-bg:#3d1d18; --bad-ink:#f0b3a8; --idle-bg:#2a2926; --idle-ink:#bcb8ac;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+.wrap{max-width:900px;margin:0 auto;padding:40px 16px 96px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2;margin:0}
+h1{font-size:clamp(2rem,5vw,2.9rem);letter-spacing:-.01em}
+h2{font-size:1.45rem;margin-bottom:6px}
+h3{font-size:1.05rem;margin-bottom:4px}
+p{margin:0 0 12px}
+.eyebrow{font:600 .78rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.lede{font-family:var(--serif);font-size:1.25rem;color:var(--muted);margin:12px 0 0;max-width:40em}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+section.step{margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
+.step-no{font:600 .8rem var(--sans);color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:.92rem;margin-bottom:16px}
+label{display:block;font-weight:600;font-size:.92rem;margin:0 0 4px}
+.field{margin-bottom:14px}
+.field .help{display:block;font-weight:400;color:var(--muted);font-size:.84rem;margin-top:2px}
+input[type=text],input[type=number],textarea{
+  width:100%;font:inherit;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{min-height:92px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible,.check input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin-bottom:10px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-weight:400;font-size:.95rem}
+.check input{margin-top:4px;width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.baseline{display:flex;flex-wrap:wrap;gap:20px;align-items:baseline;margin-top:6px}
+.big{font:600 1.7rem var(--serif)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+button,.btn{font:600 .95rem var(--sans);min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:hover{filter:brightness(.97)}
+.banner{margin-top:22px;padding:12px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn-ink);font-size:.93rem}
+.banner[hidden]{display:none}
+#result{margin-top:40px;padding-top:28px;border-top:2px solid var(--ink)}
+.decision{border-radius:12px;padding:18px 18px 14px;margin:14px 0 20px}
+.decision h3{font-size:1.3rem;margin-bottom:6px}
+.decision p{margin-bottom:8px}
+.d-pilot_candidate{background:var(--ok-bg);color:var(--ok-ink)}
+.d-evidence_required,.d-incomplete{background:var(--warn-bg);color:var(--warn-ink)}
+.d-no_route_qualifies{background:var(--bad-bg);color:var(--bad-ink)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.93rem}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.s-pilot_candidate{background:var(--ok-bg);color:var(--ok-ink)}
+.s-evidence_required,.s-incomplete{background:var(--warn-bg);color:var(--warn-ink)}
+.s-not_qualified{background:var(--bad-bg);color:var(--bad-ink)}
+.s-reference{background:var(--idle-bg);color:var(--idle-ink)}
+ul.gaps{margin:6px 0 0;padding-left:20px}
+ul.gaps li{margin:3px 0}
+.gate li{list-style:none;margin:6px 0}
+.gate{padding:0;margin:8px 0 0}
+.mark{display:inline-block;width:1.4em;font-weight:700}
+.offers{margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
+.offers ul{padding-left:20px}
+.offers li{margin:8px 0}
+.limits{margin-top:32px;font-size:.9rem;color:var(--muted)}
+.sr{position:absolute;left:-9999px}
+footer{margin-top:40px;font-size:.85rem;color:var(--muted)}
+@media (max-width:720px){.g2,.g3{grid-template-columns:1fr}.wrap{padding-top:28px}}
+@media print{.noprint{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">AI Decision Workbench</div>
+    <h1>Before you approve the model, make the decision it has to earn.</h1>
+    <p class="lede">A polished demo can hide an expensive operating problem. Compare build, buy, redesign and stop on one workload, one time horizon, and one evidence gate.</p>
+    <p class="small muted" style="margin-top:14px">Everything runs in this page. No account, no model call, no server. Your entries stay on your device unless you export them.</p>
+    <div class="btns noprint">
+      <button type="button" class="primary" id="btn-example">Load the synthetic example</button>
+      <button type="button" id="btn-clear">Clear everything</button>
+      <button type="button" id="btn-import">Import a saved record</button>
+      <input type="file" id="file-import" accept="application/json,.json" class="sr" aria-label="Import a saved decision record">
+    </div>
+    <div id="synthetic-banner" class="banner" role="status" hidden>
+      Synthetic example loaded. Every number and name here is fictional. Replace every input with evidence approved for your organization before you use the brief for a real decision.
+    </div>
+    <div id="import-error" class="banner" role="alert" hidden></div>
+  </header>
+
+  <section class="step" aria-labelledby="h-work">
+    <div class="step-no">Step 1</div>
+    <h2 id="h-work">Describe the work</h2>
+    <p class="hint">Name the user, the task, the current process, and the outcome the business already cares about.</p>
+    <div class="grid g2">
+      <div class="field"><label for="workflow.user">Who does this work, and for whom</label>
+        <input type="text" id="workflow.user" data-bind="workflow.user" autocomplete="off"></div>
+      <div class="field"><label for="workflow.task">The task</label>
+        <input type="text" id="workflow.task" data-bind="workflow.task" autocomplete="off"></div>
+    </div>
+    <div class="field"><label for="workflow.process">How it is done today</label>
+      <textarea id="workflow.process" data-bind="workflow.process"></textarea></div>
+    <div class="field"><label for="workflow.outcome">The business result this must improve
+        <span class="help">A result the business already measures, not a model metric.</span></label>
+      <textarea id="workflow.outcome" data-bind="workflow.outcome"></textarea></div>
+    <div class="card">
+      <h3>Current labor baseline</h3>
+      <div class="grid g3">
+        <div class="field"><label for="workload.tasks">Tasks per month</label>
+          <input type="number" id="workload.tasks" data-bind="workload.tasks" min="0" step="any" inputmode="decimal"></div>
+        <div class="field"><label for="workload.minutes">Minutes per task</label>
+          <input type="number" id="workload.minutes" data-bind="workload.minutes" min="0" step="any" inputmode="decimal"></div>
+        <div class="field"><label for="workload.rate">Loaded labor cost per hour (USD)</label>
+          <input type="number" id="workload.rate" data-bind="workload.rate" min="0" step="any" inputmode="decimal"></div>
+      </div>
+      <div class="grid g2">
+        <div class="field"><label for="workload.quality">Current task success (percent), optional
+          <span class="help">Shown beside each route. It does not change the gate.</span></label>
+          <input type="number" id="workload.quality" data-bind="workload.quality" min="0" max="100" step="any" inputmode="decimal"></div>
+      </div>
+      <div class="baseline" aria-live="polite">
+        <span>Monthly baseline <span class="big" id="out-base-month">Not entered</span></span>
+        <span class="muted">Twelve months <strong id="out-base-year">Not entered</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="h-routes">
+    <div class="step-no">Step 2</div>
+    <h2 id="h-routes">Compare the routes</h2>
+    <p class="hint">Enter your own estimates for each route. The Workbench uses the same workload and a twelve month horizon for all of them. It supplies no prices and checks no vendor claims.</p>
+    <div class="grid g3" id="route-inputs"></div>
+  </section>
+
+  <section class="step" aria-labelledby="h-mao">
+    <div class="step-no">Step 3</div>
+    <h2 id="h-mao">Map the system</h2>
+    <p class="hint">Use Model, Action, Orchestration to make the design decisions visible.</p>
+    <div class="field"><label for="mao.model">Model: what performs the reasoning, and how will its quality be evaluated?</label>
+      <textarea id="mao.model" data-bind="mao.model"></textarea></div>
+    <div class="field"><label for="mao.action">Action: what may the system do with its output?</label>
+      <textarea id="mao.action" data-bind="mao.action"></textarea></div>
+    <div class="field"><label for="mao.orchestration">Orchestration: how are tools, handoffs, exceptions and recovery coordinated?</label>
+      <textarea id="mao.orchestration" data-bind="mao.orchestration"></textarea></div>
+  </section>
+
+  <section class="step" aria-labelledby="h-gate">
+    <div class="step-no">Step 4</div>
+    <h2 id="h-gate">Set the evidence gate</h2>
+    <p class="hint">Define the success threshold, the evaluation set, the human owners and the stop condition before you expand the system's authority.</p>
+    <div class="grid g2">
+      <div class="field"><label for="gate.threshold">Quality threshold (percent success)</label>
+        <input type="number" id="gate.threshold" data-bind="gate.threshold" min="0" max="100" step="any" inputmode="decimal"></div>
+      <div class="field"><label for="gate.budget">Setup budget (USD)</label>
+        <input type="number" id="gate.budget" data-bind="gate.budget" min="0" step="any" inputmode="decimal"></div>
+    </div>
+    <div class="field"><label for="gate.evalRequirement">Evaluation requirement
+        <span class="help">What the evaluation set must contain and how a case counts as passed.</span></label>
+      <textarea id="gate.evalRequirement" data-bind="gate.evalRequirement"></textarea></div>
+    <div class="grid g2">
+      <div class="field"><label for="gate.evalRequired">Evaluation cases required</label>
+        <input type="number" id="gate.evalRequired" data-bind="gate.evalRequired" min="0" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="gate.evalCompleted">Evaluation cases completed</label>
+        <input type="number" id="gate.evalCompleted" data-bind="gate.evalCompleted" min="0" step="1" inputmode="numeric"></div>
+    </div>
+    <div class="grid g2">
+      <div class="field"><label for="gate.businessOwner">Business owner</label>
+        <input type="text" id="gate.businessOwner" data-bind="gate.businessOwner" autocomplete="off"></div>
+      <div class="field"><label for="gate.operatingOwner">Operating owner</label>
+        <input type="text" id="gate.operatingOwner" data-bind="gate.operatingOwner" autocomplete="off"></div>
+    </div>
+    <div class="field"><label for="gate.stopCondition">Written stop condition
+        <span class="help">The measured result that ends the pilot, and who acts on it.</span></label>
+      <textarea id="gate.stopCondition" data-bind="gate.stopCondition"></textarea></div>
+    <fieldset style="border:0;padding:0;margin:0">
+      <legend style="font-weight:600;font-size:.92rem;margin-bottom:4px">Operating controls in place</legend>
+      <div id="control-inputs"></div>
+    </fieldset>
+  </section>
+
+  <section id="result" aria-labelledby="h-result" tabindex="-1">
+    <div class="step-no">Result</div>
+    <h2 id="h-result">The decision record</h2>
+    <div id="decision" class="decision" aria-live="polite"></div>
+    <div class="tablewrap"><table id="route-table">
+      <caption class="sr">Route comparison over twelve months</caption>
+      <thead><tr>
+        <th scope="col">Route</th><th scope="col" class="num">Monthly operating</th><th scope="col" class="num">Setup</th>
+        <th scope="col" class="num">First year</th><th scope="col" class="num">Against current, first year</th>
+        <th scope="col" class="num">Success estimate</th><th scope="col">Status</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div id="route-gaps" style="margin-top:18px"></div>
+    <h3 style="margin-top:26px">Evidence gate</h3>
+    <ul id="gate-list" class="gate"></ul>
+    <p class="small muted" style="margin-top:14px">Passing the gate makes a route a pilot candidate. It does not approve production deployment.</p>
+    <div class="btns noprint">
+      <button type="button" class="primary" id="btn-brief">Download the decision brief</button>
+      <button type="button" id="btn-record">Download the record (JSON)</button>
+      <button type="button" id="btn-print">Print</button>
+    </div>
+  </section>
+
+  <section class="offers noprint" aria-labelledby="h-offers">
+    <h2 id="h-offers">Commission an expert readout</h2>
+    <p>The tool organizes the decision. Andrew can review the specific system, assumptions and evidence with your team.</p>
+    <ul>
+      <li><strong>AI Architecture Readout, $500:</strong> one workflow, a concise Model, Action, Orchestration readout, and the next design gate.</li>
+      <li><strong>Build or Buy Decision Brief, $1,000:</strong> a written comparison of the options, their assumptions, and a bounded pilot recommendation.</li>
+      <li><strong>AI Evaluation and Release Gate, $2,000:</strong> review of one workflow, an evaluation plan, failure cases, ownership, and release criteria.</li>
+      <li><strong>Monthly AI Operating Counsel, $3,500:</strong> eight hours over 30 days for linked product, architecture, evaluation, governance and economics decisions.</li>
+    </ul>
+    <p class="small muted">Async review, preparation, written work, and any live session are included within the purchased time. Each offer has a defined scope. Monthly counsel is a one time purchase; clients rebook when they want another month.</p>
+    <p><a href="mailto:andrew@andmaverick.com?subject=AI%20Decision%20Workbench%20readout">andrew@andmaverick.com</a></p>
+  </section>
+
+  <p class="limits">This tool helps teams organize a decision. It does not conduct a security review, certify compliance, test source code, validate vendor claims, or authorize deployment. Review privacy, security, legal and operational requirements with the owners responsible for them.</p>
+  <footer>AI Decision Workbench by AndMaverick LLC. MIT licensed.</footer>
+</div>
+
+<script>
+/* CORE:BEGIN */
+const WB = (function () {
+  'use strict';
+
+  var SCHEMA = 'ai-decision-workbench/record';
+  var VERSION = 1;
+  var HORIZON_MONTHS = 12;
+
+  var ROUTES = [
+    { id: 'current', label: 'Keep the current process' },
+    { id: 'build', label: 'Build an AI system' },
+    { id: 'buy', label: 'Buy an AI product' },
+    { id: 'redesign', label: 'Redesign the workflow' }
+  ];
+  var PROPOSED = ['build', 'buy', 'redesign'];
+
+  var CONTROLS = [
+    { id: 'review', label: 'A person reviews exceptions and low confidence cases' },
+    { id: 'rollback', label: 'There is a written way back to the current process' },
+    { id: 'logging', label: 'Inputs, outputs and actions are logged' },
+    { id: 'limits', label: 'The system can only take the actions listed in the Action map' }
+  ];
+
+  function blankRoute() { return { monthly: '', setup: '', success: '', measured: false }; }
+
+  function emptyState() {
+    var controls = {};
+    CONTROLS.forEach(function (c) { controls[c.id] = false; });
+    return {
+      synthetic: false,
+      workflow: { user: '', task: '', process: '', outcome: '' },
+      workload: { tasks: '', minutes: '', rate: '', quality: '' },
+      routes: { build: blankRoute(), buy: blankRoute(), redesign: blankRoute() },
+      mao: { model: '', action: '', orchestration: '' },
+      gate: {
+        threshold: '', budget: '', evalRequirement: '', evalRequired: '', evalCompleted: '',
+        businessOwner: '', operatingOwner: '', stopCondition: '', controls: controls
+      }
+    };
+  }
+
+  // A synthetic scenario. Every value is fictional. It matches examples/support-triage.md.
+  function exampleState() {
+    var s = emptyState();
+    s.synthetic = true;
+    s.workflow = {
+      user: 'Customer support specialists at a fictional company',
+      task: 'Classify each incoming ticket, draft a response for review, and recommend escalation',
+      process: 'A specialist reads every ticket, checks the account, drafts a reply, and decides whether to escalate. The first test never sends a reply and never changes an account.',
+      outcome: 'Reduce time to first useful response while keeping answer quality and escalation safety at or above current levels.'
+    };
+    s.workload = { tasks: '4800', minutes: '7', rate: '34', quality: '91' };
+    s.routes = {
+      build: { monthly: '10400', setup: '18000', success: '93', measured: false },
+      buy: { monthly: '13200', setup: '6000', success: '89', measured: false },
+      redesign: { monthly: '14800', setup: '3500', success: '96', measured: false }
+    };
+    s.mao = {
+      model: 'A hosted language model classifies each ticket and drafts a reply. Quality is measured on a held out set of past tickets scored by the support quality lead.',
+      action: 'The system may classify, draft and recommend escalation. It may not send a reply, close a ticket or change an account. A person approves every draft.',
+      orchestration: 'Tickets arrive from the help desk queue. The model returns a class, a draft and an escalation flag. Exceptions and low confidence cases go to a human review queue, and a switch returns all tickets to manual handling.'
+    };
+    s.gate = {
+      threshold: '92', budget: '18000',
+      evalRequirement: 'A 120 case evaluation set that includes ambiguous requests and account specific exceptions, reviewed by support quality before any customer facing automation.',
+      evalRequired: '120', evalCompleted: '0',
+      businessOwner: 'Director of Customer Operations (fictional)',
+      operatingOwner: 'Support quality lead (fictional)',
+      stopCondition: 'Pause if quality falls below 92% or escalation misses exceed 1% in the pilot.',
+      controls: { review: true, rollback: true, logging: true, limits: true }
+    };
+    return s;
+  }
+
+  // Returns a finite, non negative number, or null.
+  function num(v) {
+    if (v === '' || v === null || v === undefined || typeof v === 'boolean') return null;
+    var n = typeof v === 'number' ? v : Number(String(v).replace(/,/g, '').trim());
+    if (String(v).trim() === '') return null;
+    return isFinite(n) && n >= 0 ? n : null;
+  }
+  function pct(v) {
+    var n = num(v);
+    return n !== null && n <= 100 ? n : null;
+  }
+  function txt(v) { return typeof v === 'string' ? v.trim() : ''; }
+
+  function round(n, d) { var f = Math.pow(10, d); return Math.round(n * f) / f; }
+
+  function money(n) {
+    if (n === null || n === undefined || !isFinite(n)) return 'Not entered';
+    var neg = n < 0;
+    var a = Math.abs(n);
+    var whole = Math.abs(a - Math.round(a)) < 0.005;
+    var s = a.toLocaleString('en-US', {
+      minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2
+    });
+    return (neg ? '-' : '') + '$' + s;
+  }
+  function points(n) { return String(round(n, 1)); }
+
+  function baseline(s) {
+    var tasks = num(s.workload.tasks), minutes = num(s.workload.minutes), rate = num(s.workload.rate);
+    var missing = [];
+    if (tasks === null) missing.push('tasks per month');
+    if (minutes === null) missing.push('minutes per task');
+    if (rate === null) missing.push('loaded labor cost per hour');
+    if (missing.length) return { complete: false, missing: missing, monthly: null, yearly: null };
+    var monthly = tasks * minutes / 60 * rate;
+    return { complete: true, missing: [], monthly: monthly, yearly: monthly * HORIZON_MONTHS };
+  }
+
+  function evaluateGate(s) {
+    var g = s.gate;
+    var required = num(g.evalRequired), completed = num(g.evalCompleted);
+    var evalOk = required !== null && required > 0 && completed !== null && completed >= required;
+    var evalMsg;
+    if (required === null || required === 0) evalMsg = 'Set how many evaluation cases are required.';
+    else if (completed === null) evalMsg = 'Enter how many of the ' + required + ' required evaluation cases are complete.';
+    else if (completed < required) evalMsg = 'Complete the evaluation cases: ' + completed + ' of ' + required + ' are done.';
+    else evalMsg = completed + ' of ' + required + ' evaluation cases are complete.';
+    var requirementWritten = txt(g.evalRequirement) !== '';
+
+    var ownersMissing = [];
+    if (txt(g.businessOwner) === '') ownersMissing.push('business owner');
+    if (txt(g.operatingOwner) === '') ownersMissing.push('operating owner');
+
+    var controlsMissing = CONTROLS.filter(function (c) { return !g.controls || g.controls[c.id] !== true; })
+      .map(function (c) { return c.label; });
+
+    return {
+      evaluation: { ok: evalOk, required: required, completed: completed, message: evalMsg, requirementWritten: requirementWritten },
+      owners: { ok: ownersMissing.length === 0, missing: ownersMissing },
+      controls: { ok: controlsMissing.length === 0, missing: controlsMissing },
+      stop: { ok: txt(g.stopCondition) !== '' },
+      threshold: pct(g.threshold),
+      budget: num(g.budget)
+    };
+  }
+
+  function evaluateRoute(id, s, base, gate) {
+    var label = ROUTES.filter(function (r) { return r.id === id; })[0].label;
+    if (id === 'current') {
+      return {
+        id: id, label: label, status: 'reference',
+        monthly: base.monthly, setup: 0, firstYear: base.yearly, success: pct(s.workload.quality), vsCurrent: null,
+        measured: null, gaps: base.complete ? [] : ['Enter the workload to compute the current labor baseline.']
+      };
+    }
+    var r = s.routes[id];
+    var monthly = num(r.monthly), setup = num(r.setup), success = pct(r.success);
+    var out = {
+      id: id, label: label, monthly: monthly, setup: setup, success: success,
+      firstYear: null, vsCurrent: null, measured: r.measured === true, status: 'incomplete', gaps: []
+    };
+    if (monthly !== null && setup !== null) out.firstYear = monthly * HORIZON_MONTHS + setup;
+    if (out.firstYear !== null && base.complete) out.vsCurrent = base.yearly - out.firstYear;
+
+    var missing = [];
+    if (monthly === null) missing.push('monthly operating estimate');
+    if (setup === null) missing.push('setup estimate');
+    if (success === null) missing.push('success estimate (0 to 100)');
+    if (gate.threshold === null) missing.push('quality threshold');
+    if (gate.budget === null) missing.push('setup budget');
+    if (missing.length) {
+      out.gaps.push('Enter the ' + missing.join(', ') + '.');
+      return out;
+    }
+
+    var qualityOk = success >= gate.threshold;
+    var budgetOk = setup <= gate.budget;
+    if (!qualityOk) out.gaps.push('The success estimate of ' + points(success) + '% is ' + points(gate.threshold - success) + ' points below the ' + points(gate.threshold) + '% threshold.');
+    if (!budgetOk) out.gaps.push('Setup of ' + money(setup) + ' is ' + money(setup - gate.budget) + ' over the ' + money(gate.budget) + ' budget.');
+    if (!qualityOk || !budgetOk) { out.status = 'not_qualified'; return out; }
+
+    if (!out.measured) out.gaps.push('The success estimate is an estimate. Replace it with a result measured on the completed evaluation cases.');
+    if (!gate.evaluation.ok) out.gaps.push(gate.evaluation.message);
+    if (!gate.evaluation.requirementWritten) out.gaps.push('Write the evaluation requirement.');
+    if (!gate.owners.ok) out.gaps.push('Name the ' + gate.owners.missing.join(' and ') + '.');
+    if (!gate.controls.ok) out.gaps.push('Put these controls in place: ' + gate.controls.missing.join('; ') + '.');
+    if (!gate.stop.ok) out.gaps.push('Write the stop condition.');
+    out.status = out.gaps.length ? 'evidence_required' : 'pilot_candidate';
+    return out;
+  }
+
+  function unique(list) {
+    var seen = {}, out = [];
+    list.forEach(function (x) { if (!seen[x]) { seen[x] = 1; out.push(x); } });
+    return out;
+  }
+
+  function cheapest(list) {
+    return list.slice().sort(function (a, b) { return a.firstYear - b.firstYear; })[0];
+  }
+
+  function evaluate(s) {
+    var base = baseline(s);
+    var gate = evaluateGate(s);
+    var routes = ROUTES.map(function (r) { return evaluateRoute(r.id, s, base, gate); });
+    var proposed = routes.filter(function (r) { return PROPOSED.indexOf(r.id) !== -1; });
+
+    var pilots = proposed.filter(function (r) { return r.status === 'pilot_candidate'; });
+    var pending = proposed.filter(function (r) { return r.status === 'evidence_required'; });
+    var incomplete = proposed.filter(function (r) { return r.status === 'incomplete'; });
+    var notes = base.complete ? [] : ['Enter the workload to compute the current labor baseline. Without it the routes cannot be compared with today.'];
+    var decision;
+
+    if (pilots.length) {
+      var best = cheapest(pilots);
+      decision = {
+        code: 'pilot_candidate', title: 'Pilot candidate: ' + best.label,
+        detail: best.label + ' has the lowest first year cost (' + money(best.firstYear) + ') among the routes that meet the threshold, fit the budget and pass the evidence gate. This makes it a candidate for a bounded pilot. It does not approve production deployment.',
+        gaps: [], routeId: best.id
+      };
+    } else if (pending.length) {
+      var lead = cheapest(pending);
+      decision = {
+        code: 'evidence_required', title: 'Evidence required',
+        detail: (pending.length === 1 ? 'One route meets' : pending.length + ' routes meet') + ' the entered threshold and budget, but none passes the evidence gate. Among them ' + lead.label + ' has the lowest first year cost (' + money(lead.firstYear) + '). A favorable estimate is not a measured result, so the decision stays open until the evidence below exists.',
+        gaps: unique([].concat.apply([], pending.map(function (r) { return r.gaps; }))), routeId: lead.id
+      };
+    } else if (!incomplete.length) {
+      decision = {
+        code: 'no_route_qualifies', title: 'No route qualifies as entered',
+        detail: 'None of the proposed routes meets the quality threshold and the setup budget together. Stop here, or change the route, the threshold or the budget, then run the comparison again. The gap for each route is listed below.',
+        gaps: [], routeId: null
+      };
+    } else {
+      decision = {
+        code: 'incomplete', title: 'Evidence required',
+        detail: 'The comparison is not complete. Enter the missing estimates, then the Workbench can test each route against the threshold, the budget and the gate.',
+        gaps: unique([].concat.apply([], incomplete.map(function (r) { return r.gaps; }))), routeId: null
+      };
+    }
+    decision.notes = notes;
+    return { baseline: base, gate: gate, routes: routes, decision: decision };
+  }
+
+  function esc(v) {
+    return String(v === null || v === undefined ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function para(v) {
+    var t = txt(v);
+    return t ? esc(t).replace(/\n/g, '<br>') : '<span class="none">Not entered</span>';
+  }
+
+  var STATUS_LABEL = {
+    pilot_candidate: 'Pilot candidate', evidence_required: 'Evidence required', incomplete: 'Evidence required',
+    not_qualified: 'Does not qualify', reference: 'Reference'
+  };
+  function statusLabel(code) { return STATUS_LABEL[code] || code; }
+
+  function dateStamp(now) { return (now || new Date()).toISOString().slice(0, 10); }
+
+  function buildRecord(s, now) {
+    var r = evaluate(s);
+    return {
+      schema: SCHEMA, version: VERSION, generated_at: (now || new Date()).toISOString(),
+      synthetic_inputs: s.synthetic === true,
+      inputs: s,
+      derived: {
+        horizon_months: HORIZON_MONTHS,
+        baseline: r.baseline,
+        routes: r.routes,
+        gate: r.gate,
+        decision: r.decision
+      },
+      formulas: {
+        monthly_labor_baseline: 'tasks per month x minutes per task / 60 x loaded labor cost per hour',
+        first_year_cost: 'monthly operating estimate x 12 + one time setup estimate',
+        qualifies: 'success estimate >= quality threshold AND setup estimate <= setup budget',
+        pilot_candidate: 'qualifies AND success measured on completed evaluation cases AND owners named AND controls in place AND stop condition written',
+        against_current: 'current first year labor cost - route first year cost'
+      },
+      limits: 'Entered values are estimates unless marked as measured. The record does not validate vendor claims, review security, certify compliance or authorize deployment.'
+    };
+  }
+
+  function parseRecord(text) {
+    var data;
+    try { data = JSON.parse(text); } catch (e) { throw new Error('That file is not valid JSON.'); }
+    if (!data || data.schema !== SCHEMA || !data.inputs) throw new Error('That file is not an AI Decision Workbench record.');
+    if (data.version !== VERSION) throw new Error('This record uses version ' + data.version + ' and this page reads version ' + VERSION + '.');
+    var s = emptyState(), i = data.inputs;
+    ['workflow', 'workload', 'mao'].forEach(function (k) {
+      Object.keys(s[k]).forEach(function (f) { if (i[k] && i[k][f] !== undefined && i[k][f] !== null) s[k][f] = String(i[k][f]); });
+    });
+    Object.keys(s.routes).forEach(function (id) {
+      var src = i.routes && i.routes[id];
+      if (!src) return;
+      ['monthly', 'setup', 'success'].forEach(function (f) { if (src[f] !== undefined && src[f] !== null) s.routes[id][f] = String(src[f]); });
+      s.routes[id].measured = src.measured === true;
+    });
+    Object.keys(s.gate).forEach(function (f) {
+      if (f === 'controls') return;
+      if (i.gate && i.gate[f] !== undefined && i.gate[f] !== null) s.gate[f] = String(i.gate[f]);
+    });
+    CONTROLS.forEach(function (c) { s.gate.controls[c.id] = !!(i.gate && i.gate.controls && i.gate.controls[c.id] === true); });
+    s.synthetic = data.synthetic_inputs === true;
+    return s;
+  }
+
+  var BRIEF_CSS = 'body{font:16px/1.55 Georgia,serif;color:#1c1b19;max-width:820px;margin:32px auto;padding:0 20px}h1{font-size:2rem;margin:0 0 4px}h2{font-size:1.2rem;margin:30px 0 6px;border-top:1px solid #d9d4c8;padding-top:16px}table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif}th,td{border-bottom:1px solid #d9d4c8;padding:7px 8px;text-align:left;vertical-align:top}th.n,td.n{text-align:right}.meta{color:#605d56;font:14px system-ui,sans-serif}.none{color:#8a867c;font-style:italic}.box{border:1px solid #1c1b19;padding:12px 16px;margin:14px 0}.syn{background:#fbefd2;border:1px solid #c9a24b;padding:10px 14px;font:14px system-ui,sans-serif;margin:14px 0}ul{padding-left:20px}.small{font:13px/1.45 system-ui,sans-serif;color:#605d56}';
+
+  function buildBrief(s, now) {
+    var r = evaluate(s);
+    var d = r.decision;
+    var h = [];
+    h.push('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI decision brief</title><style>' + BRIEF_CSS + '</style></head><body>');
+    h.push('<h1>AI decision brief</h1>');
+    h.push('<p class="meta">Generated ' + esc(dateStamp(now)) + ' with the AI Decision Workbench. Twelve month horizon, US dollars.</p>');
+    if (s.synthetic) h.push('<div class="syn">This brief contains synthetic example inputs. Every number and name is fictional. It is not a real decision.</div>');
+
+    h.push('<div class="box"><strong>' + esc(d.title) + '</strong><br>' + esc(d.detail) + '</div>');
+
+    h.push('<h2>The work</h2>');
+    h.push('<p><strong>Who and for whom.</strong> ' + para(s.workflow.user) + '</p>');
+    h.push('<p><strong>Task.</strong> ' + para(s.workflow.task) + '</p>');
+    h.push('<p><strong>How it is done today.</strong> ' + para(s.workflow.process) + '</p>');
+    h.push('<p><strong>Business result to improve.</strong> ' + para(s.workflow.outcome) + '</p>');
+    h.push('<p><strong>Workload.</strong> ' + esc(s.workload.tasks || 'Not entered') + ' tasks per month, ' + esc(s.workload.minutes || 'Not entered') + ' minutes each, loaded labor cost ' + esc(s.workload.rate ? '$' + s.workload.rate : 'Not entered') + ' per hour.</p>');
+    h.push('<p><strong>Current labor baseline.</strong> ' + esc(money(r.baseline.monthly)) + ' per month, ' + esc(money(r.baseline.yearly)) + ' over twelve months.</p>');
+
+    h.push('<h2>Route comparison</h2>');
+    h.push('<table><thead><tr><th>Route</th><th class="n">Monthly operating</th><th class="n">Setup</th><th class="n">First year</th><th class="n">Against current</th><th class="n">Success estimate</th><th>Status</th></tr></thead><tbody>');
+    r.routes.forEach(function (x) {
+      var vs = x.id === 'current' ? 'Reference' : (x.vsCurrent === null ? 'Not entered' : (x.vsCurrent >= 0 ? money(x.vsCurrent) + ' lower' : money(-x.vsCurrent) + ' higher'));
+      var succ = x.success === null ? 'Not entered' : points(x.success) + '%' + (x.id === 'current' ? ' entered' : (x.measured ? ' measured' : ' estimated'));
+      h.push('<tr><td>' + esc(x.label) + '</td><td class="n">' + esc(money(x.monthly)) + '</td><td class="n">' + esc(money(x.setup)) + '</td><td class="n">' + esc(money(x.firstYear)) + '</td><td class="n">' + esc(vs) + '</td><td class="n">' + esc(succ) + '</td><td>' + esc(statusLabel(x.status)) + '</td></tr>');
+    });
+    h.push('</tbody></table>');
+    h.push('<p class="small">First year cost is the monthly operating estimate times twelve, plus one time setup. A route qualifies only when its success estimate meets the quality threshold of ' + esc(r.gate.threshold === null ? 'Not entered' : points(r.gate.threshold) + '%') + ' and its setup fits the budget of ' + esc(money(r.gate.budget)) + '.</p>');
+    r.routes.forEach(function (x) {
+      if (x.id === 'current' || !x.gaps.length) return;
+      h.push('<p><strong>' + esc(x.label) + ': what is missing</strong></p><ul>' + x.gaps.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>');
+    });
+
+    h.push('<h2>Model, Action, Orchestration</h2>');
+    h.push('<p><strong>Model.</strong> ' + para(s.mao.model) + '</p>');
+    h.push('<p><strong>Action.</strong> ' + para(s.mao.action) + '</p>');
+    h.push('<p><strong>Orchestration.</strong> ' + para(s.mao.orchestration) + '</p>');
+
+    h.push('<h2>Evidence gate</h2>');
+    h.push('<p><strong>Evaluation requirement.</strong> ' + para(s.gate.evalRequirement) + '</p>');
+    h.push('<ul>');
+    h.push('<li>Evaluation: ' + esc(r.gate.evaluation.message) + (r.gate.evaluation.ok ? '' : ' Not met.') + '</li>');
+    h.push('<li>Business owner: ' + (txt(s.gate.businessOwner) ? esc(txt(s.gate.businessOwner)) : '<span class="none">Not named</span>') + '</li>');
+    h.push('<li>Operating owner: ' + (txt(s.gate.operatingOwner) ? esc(txt(s.gate.operatingOwner)) : '<span class="none">Not named</span>') + '</li>');
+    h.push('<li>Stop condition: ' + para(s.gate.stopCondition) + '</li>');
+    CONTROLS.forEach(function (c) { h.push('<li>' + (s.gate.controls[c.id] === true ? 'In place' : 'Not in place') + ': ' + esc(c.label) + '</li>'); });
+    h.push('</ul>');
+    h.push('<p class="small">Passing the gate makes a route a pilot candidate. It does not approve production deployment.</p>');
+
+    if (d.gaps && d.gaps.length) {
+      h.push('<h2>Next evidence to collect</h2><ul>' + d.gaps.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>');
+    }
+    h.push('<h2>Scope and limits</h2><p class="small">Every figure above is an entry made by the person using the Workbench. It is an estimate unless marked as measured. The tool does not invent vendor prices, verify performance claims, conduct a security review, certify compliance, test source code or authorize deployment. Review privacy, security, legal and operational requirements with the owners responsible for them.</p>');
+    h.push('</body></html>');
+    return h.join('\n');
+  }
+
+  return {
+    ROUTES: ROUTES, PROPOSED: PROPOSED, CONTROLS: CONTROLS, SCHEMA: SCHEMA, VERSION: VERSION,
+    emptyState: emptyState, exampleState: exampleState, num: num, pct: pct, money: money,
+    baseline: baseline, evaluate: evaluate, esc: esc, buildBrief: buildBrief, buildRecord: buildRecord,
+    parseRecord: parseRecord, statusLabel: statusLabel, dateStamp: dateStamp
+  };
+})();
+/* CORE:END */
+
+(function () {
+  'use strict';
+  var state = WB.emptyState();
+  var $ = function (id) { return document.getElementById(id); };
+
+  function getPath(obj, path) { return path.split('.').reduce(function (o, k) { return o[k]; }, obj); }
+  function setPath(obj, path, val) {
+    var keys = path.split('.'), last = keys.pop();
+    keys.reduce(function (o, k) { return o[k]; }, obj)[last] = val;
+  }
+
+  function buildDynamicInputs() {
+    var host = $('route-inputs');
+    var html = '';
+    WB.ROUTES.forEach(function (r) {
+      if (r.id === 'current') return;
+      html += '<div class="card"><h3>' + WB.esc(r.label) + '</h3>' +
+        field('routes.' + r.id + '.monthly', 'Monthly operating estimate (USD)') +
+        field('routes.' + r.id + '.setup', 'One time setup estimate (USD)') +
+        field('routes.' + r.id + '.success', 'Success estimate (percent)', 'max="100"') +
+        '<label class="check"><input type="checkbox" data-bind-check="routes.' + r.id + '.measured" id="routes.' + r.id + '.measured"><span>This success figure was measured on completed evaluation cases</span></label></div>';
+    });
+    host.innerHTML = html;
+    var c = '';
+    WB.CONTROLS.forEach(function (x) {
+      c += '<label class="check"><input type="checkbox" data-bind-check="gate.controls.' + x.id + '" id="gate.controls.' + x.id + '"><span>' + WB.esc(x.label) + '</span></label>';
+    });
+    $('control-inputs').innerHTML = c;
+  }
+  function field(path, label, extra) {
+    return '<div class="field"><label for="' + path + '">' + WB.esc(label) + '</label><input type="number" id="' + path + '" data-bind="' + path + '" min="0" step="any" inputmode="decimal" ' + (extra || '') + '></div>';
+  }
+
+  function writeInputs() {
+    document.querySelectorAll('[data-bind]').forEach(function (el) { el.value = getPath(state, el.getAttribute('data-bind')); });
+    document.querySelectorAll('[data-bind-check]').forEach(function (el) { el.checked = getPath(state, el.getAttribute('data-bind-check')) === true; });
+  }
+
+  function onInput(e) {
+    var el = e.target;
+    if (el.hasAttribute('data-bind')) setPath(state, el.getAttribute('data-bind'), el.value);
+    else if (el.hasAttribute('data-bind-check')) setPath(state, el.getAttribute('data-bind-check'), el.checked);
+    else return;
+    render();
+  }
+
+  function chip(code) { return '<span class="chip s-' + code + '">' + WB.esc(WB.statusLabel(code)) + '</span>'; }
+
+  function render() {
+    var r = WB.evaluate(state);
+    $('synthetic-banner').hidden = !state.synthetic;
+    $('out-base-month').textContent = WB.money(r.baseline.monthly);
+    $('out-base-year').textContent = WB.money(r.baseline.yearly);
+
+    var d = r.decision;
+    var dh = '<h3>' + WB.esc(d.title) + '</h3><p>' + WB.esc(d.detail) + '</p>';
+    if (d.notes && d.notes.length) dh += '<p>' + d.notes.map(WB.esc).join(' ') + '</p>';
+    if (d.gaps && d.gaps.length) dh += '<p><strong>Next evidence to collect</strong></p><ul class="gaps">' + d.gaps.map(function (g) { return '<li>' + WB.esc(g) + '</li>'; }).join('') + '</ul>';
+    $('decision').className = 'decision d-' + d.code;
+    $('decision').innerHTML = dh;
+
+    var rows = '';
+    r.routes.forEach(function (x) {
+      var vs = x.id === 'current' ? 'Reference' : (x.vsCurrent === null ? 'Not entered' : (x.vsCurrent >= 0 ? WB.money(x.vsCurrent) + ' lower' : WB.money(-x.vsCurrent) + ' higher'));
+      var succ = x.success === null ? 'Not entered' : (Math.round(x.success * 10) / 10) + '%' + (x.id === 'current' ? ' entered' : (x.measured ? ' measured' : ' estimated'));
+      rows += '<tr><th scope="row" style="text-transform:none;letter-spacing:0;font-size:inherit;color:inherit">' + WB.esc(x.label) + '</th><td class="num">' + WB.esc(WB.money(x.monthly)) + '</td><td class="num">' + WB.esc(WB.money(x.setup)) + '</td><td class="num">' + WB.esc(WB.money(x.firstYear)) + '</td><td class="num">' + WB.esc(vs) + '</td><td class="num">' + WB.esc(succ) + '</td><td>' + chip(x.status) + '</td></tr>';
+    });
+    document.querySelector('#route-table tbody').innerHTML = rows;
+
+    var gh = '';
+    r.routes.forEach(function (x) {
+      if (x.id === 'current' || !x.gaps.length) return;
+      gh += '<div class="card" style="margin-top:10px"><h3>' + WB.esc(x.label) + '</h3><ul class="gaps">' + x.gaps.map(function (g) { return '<li>' + WB.esc(g) + '</li>'; }).join('') + '</ul></div>';
+    });
+    $('route-gaps').innerHTML = gh;
+
+    function item(ok, text) { return '<li><span class="mark" aria-hidden="true">' + (ok ? '✓' : '✗') + '</span><span class="sr">' + (ok ? 'Met: ' : 'Not met: ') + '</span>' + WB.esc(text) + '</li>'; }
+    var g = r.gate;
+    var list = '';
+    list += item(g.threshold !== null && g.budget !== null, g.threshold !== null && g.budget !== null ? 'Quality threshold and setup budget are set.' : 'Set the quality threshold and the setup budget.');
+    list += item(g.evaluation.ok && g.evaluation.requirementWritten, g.evaluation.message + (g.evaluation.requirementWritten ? '' : ' Write the evaluation requirement.'));
+    list += item(g.owners.ok, g.owners.ok ? 'Business and operating owners are named.' : 'Name the ' + g.owners.missing.join(' and ') + '.');
+    list += item(g.stop.ok, g.stop.ok ? 'A stop condition is written.' : 'Write the stop condition.');
+    list += item(g.controls.ok, g.controls.ok ? 'All operating controls are in place.' : g.controls.missing.length + ' of ' + WB.CONTROLS.length + ' operating controls are not yet in place.');
+    $('gate-list').innerHTML = list;
+  }
+
+  function download(name, mime, text) {
+    var blob = new Blob([text], { type: mime });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+
+  function showImportError(msg) {
+    var el = $('import-error');
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+
+  function load(s) { state = s; showImportError(''); writeInputs(); render(); }
+
+  buildDynamicInputs();
+  document.addEventListener('input', onInput);
+  document.addEventListener('change', onInput);
+  $('btn-example').addEventListener('click', function () { load(WB.exampleState()); $('result').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('btn-clear').addEventListener('click', function () { load(WB.emptyState()); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('btn-print').addEventListener('click', function () { window.print(); });
+  $('btn-brief').addEventListener('click', function () { download('ai-decision-brief-' + WB.dateStamp() + '.html', 'text/html', WB.buildBrief(state)); });
+  $('btn-record').addEventListener('click', function () { download('ai-decision-record-' + WB.dateStamp() + '.json', 'application/json', JSON.stringify(WB.buildRecord(state), null, 2)); });
+  $('btn-import').addEventListener('click', function () { $('file-import').click(); });
+  $('file-import').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      try { load(WB.parseRecord(String(rd.result))); } catch (err) { showImportError(err.message); }
+      e.target.value = '';
+    };
+    rd.readAsText(f);
+  });
+
+  writeInputs();
+  render();
+})();
+</script>
+</body>
+</html>

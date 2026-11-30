@@ -1,0 +1,8 @@
+{
+  "name": "ai-decision-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A browser tool that turns an AI build, buy, redesign or stop decision into an inspectable record.",
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}
