@@ -23,6 +23,16 @@ test('the Leland page does not mention the MAO Index', () => {
   assert.ok(!/MAO Index/.test(html), 'no MAO Index wording');
 });
 
+test('the Leland page carries no outside brand, repository link, payment link or email', () => {
+  const html = build('leland');
+  assert.ok(!/andmaverick/i.test(html), 'no AndMaverick branding');
+  assert.ok(!/github/i.test(html), 'no GitHub reference');
+  assert.ok(!/stripe/i.test(html), 'no payment processor');
+  assert.ok(!/mailto:|@[a-z0-9-]+\.(com|io)/i.test(html), 'no email');
+  const external = [...urls(html)].filter((u) => !/^https?:\/\/www\.w3/.test(u));
+  assert.deepEqual(external, ['https://www.joinleland.com/coach/andrew-quillen/ai-services']);
+});
+
 test('each page greets its own audience and not the other', () => {
   const leland = build('leland');
   const mao = build('mao');

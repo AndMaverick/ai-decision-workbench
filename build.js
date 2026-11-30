@@ -27,13 +27,18 @@ const PAY_NONE = "{ readout: '', brief: '', gate: '', counsel: '' }";
 const MAIL_DIRECT = "'mailto:andrew@andmaverick.com?subject=Decision%20Atlas%20readout'";
 
 const VARIANTS = {
-  leland: { file: 'index.html', leadin: LELAND_LEADIN, note: "''", offers: "'leland'", pay: PAY_NONE, mail: "''", book: "'https://www.joinleland.com/coach/andrew-quillen/ai-services'" },
-  mao: { file: path.join('mao', 'index.html'), leadin: MAO_LEADIN, note: MAO_NOTE, offers: "'direct'", pay: PAY_DIRECT, mail: MAIL_DIRECT, book: "''" }
+  leland: { file: 'index.html', leadin: LELAND_LEADIN, note: "''", blocks: 'leland', title: 'The Decision Atlas | Andrew Quillen on Leland', eyebrow: 'A decision exercise on Leland', footer: 'The Decision Atlas by Andrew Quillen, coach on Leland. MIT licensed.', pay: PAY_NONE, mail: "''", book: "'https://www.joinleland.com/coach/andrew-quillen/ai-services'" },
+  mao: { file: path.join('mao', 'index.html'), leadin: MAO_LEADIN, note: MAO_NOTE, blocks: 'direct', title: 'Decision Atlas by AndMaverick', eyebrow: 'AndMaverick', footer: 'Decision Atlas by AndMaverick LLC. MIT licensed.', pay: PAY_DIRECT, mail: MAIL_DIRECT, book: "''" }
 };
+
+function keepBlocks(text, keep) {
+  // Blocks marked /*@leland*/ ... /*@end*/ or /*@direct*/ ... /*@end*/ ship only in their own page.
+  return text.replace(/\/\*@(leland|direct)\*\/\n([\s\S]*?)\/\*@end\*\/\n/g, (m, which, body) => (which === keep ? body : ''));
+}
 
 function build(name) {
   const v = VARIANTS[name];
-  const ui = read('ui_core.js') + read('ui_views.js') + read('ui_draw.js');
+  const ui = keepBlocks(read('ui_core.js'), v.blocks) + read('ui_views.js') + read('ui_draw.js');
   let t = read('template.html');
   const parts = {
     '{{CORE}}': read('core.js').replace(/^\n+|\n+$/g, ''),
@@ -44,10 +49,11 @@ function build(name) {
   Object.keys(parts).forEach((k) => { t = t.split(k).join(parts[k]); });
   t = t.split('{{MAO_LEADIN}}').join(v.leadin);
   t = t.split('{{MAO_NOTE}}').join(v.note);
-  t = t.split('{{OFFERS_MODE}}').join(v.offers);
+  t = t.split('{{PAGE_TITLE}}').join(v.title);
+  t = t.split('{{EYEBROW}}').join(v.eyebrow);
+  t = t.split('{{FOOTER}}').join(v.footer);
   t = t.split('{{PAY_LINKS}}').join(v.pay);
   t = t.split('{{MAIL_LINK}}').join(v.mail);
-  t = t.split('{{LELAND_BOOK}}').join(v.book);
   if (/\{\{[A-Z_]+\}\}/.test(t)) throw new Error('Unreplaced placeholder in the ' + name + ' build');
   return t;
 }

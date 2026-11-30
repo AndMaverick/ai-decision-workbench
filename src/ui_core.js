@@ -147,6 +147,16 @@
   function stressHTML() {
     return '<div class="stress">' + ATLAS.stressTests(state).map(function (c) { return '<div class="card"><h3>' + h(c.title) + '</h3><p>' + h(c.text) + '</p></div>'; }).join('') + '</div>';
   }
+/*@leland*/
+  /* Leland page: booking and payment stay on Leland. No prices, no outside payment, no email. */
+  var LELAND_BOOK = 'https://www.joinleland.com/coach/andrew-quillen/ai-services';
+  function offersHTML() {
+    return '<div class="offers"><h3>Take it to a real review</h3><p>The Atlas organizes the decision. If you want your actual system, assumptions and evidence reviewed, book a session with Andrew on Leland. Booking and payment happen there, and nothing you entered in the Atlas is sent with it.</p>' +
+      '<div class="buy"><a class="btn primary" href="' + LELAND_BOOK + '" target="_blank" rel="noopener noreferrer">Book on Leland</a></div>' +
+      '</div>';
+  }
+/*@end*/
+/*@direct*/
   /* Stripe Payment Links, one per written offer. Plain outbound anchors, no scripts, no network calls.
      Leave a value empty and that offer falls back to email. */
   var PAY = {{PAY_LINKS}};
@@ -159,16 +169,7 @@
     return '<a class="btn" href="' + MAIL + '">Ask about this</a>';
   }
   function payOpen() { return Object.keys(PAY).some(function (k) { return /^https:\/\/buy\.stripe\.com\//.test(PAY[k]); }); }
-  var OFFERS_MODE = {{OFFERS_MODE}};
-  /* Leland page: booking and payment stay on Leland. No prices, no Stripe, no email. */
-  var LELAND_BOOK = {{LELAND_BOOK}};
-  function lelandOffersHTML() {
-    return '<div class="offers"><h3>Take it to a real review</h3><p>The Atlas organizes the decision. If you want your actual system, assumptions and evidence reviewed, book a session with Andrew on Leland. Booking and payment happen there, and nothing you entered in the Atlas is sent with it.</p>' +
-      '<div class="buy"><a class="btn primary" href="' + LELAND_BOOK + '" target="_blank" rel="noopener noreferrer">Book on Leland</a></div>' +
-      '<p class="small muted">See what a readout looks like first: <a href="https://github.com/AndMaverick/ai-decision-workbench/blob/main/examples/architecture-readout-sample.md" target="_blank" rel="noopener noreferrer">a sample readout on the synthetic example</a>.</p></div>';
-  }
   function offersHTML() {
-    if (OFFERS_MODE === 'leland') return lelandOffersHTML();
     function row(key, title, price, text) {
       return '<li><strong>' + h(title) + ', ' + h(price) + ':</strong> ' + h(text) + '<div class="buy">' + buyLink(key, 'Buy for ' + price) + '</div></li>';
     }
@@ -179,6 +180,7 @@
       row('counsel', 'Monthly AI Operating Counsel', '$3,500', 'eight hours over 30 days for linked product, architecture, evaluation, governance and economics decisions.') +
       '</ul><p class="small muted">See what the $500 readout looks like first: <a href="https://github.com/AndMaverick/ai-decision-workbench/blob/main/examples/architecture-readout-sample.md" target="_blank" rel="noopener noreferrer">a sample readout on the synthetic example</a>.</p><p class="small muted">Async review, preparation, written work, and any live session are included within the purchased time. Monthly counsel is a one time purchase; clients rebook when they want another month. ' + (payOpen() ? 'Payment is handled by Stripe on its own page, and nothing you entered in the Atlas is sent with it.' : '') + ' Questions first? <a href="' + MAIL + '">andrew@andmaverick.com</a></p>' + {{MAO_NOTE}} + '</div>';
   }
+/*@end*/
   function downloadButtons() {
     return '<div class="btns noprint"><button type="button" class="primary" data-action="dl-brief">Download the decision brief</button><button type="button" data-action="dl-register">Download the risk register (CSV)</button><button type="button" data-action="dl-plan">Download the plan (Markdown)</button><button type="button" data-action="dl-record">Download the record (JSON)</button></div>';
   }
