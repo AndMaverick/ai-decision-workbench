@@ -122,6 +122,9 @@ ul.riplist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
 .skyline{height:120px;margin:0;background:linear-gradient(#1b2348,#3d4d8c);border-radius:0 0 18px 18px;border-bottom:4px solid var(--ink);position:relative;overflow:hidden}
 .skyline i{position:absolute;bottom:0;width:6px;background:#2b3568}
 .skyline i::after{content:"";position:absolute;top:-5px;left:-3px;width:12px;height:12px;border-radius:50%;background:var(--amber)}
+/* When the page sits inside another site's frame, tighten the title screen so the start button shows without scrolling. */
+.framed .skyline{display:none}
+.framed #v-title .wrap{padding-top:20px}
 
 /* map */
 .mapwrap{max-width:1100px;margin:0 auto;padding:22px 14px 60px}
@@ -211,6 +214,7 @@ fieldset.pick legend{font-weight:600;font-size:.92rem;margin-bottom:6px;padding:
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.noprint,.hud,#toasts{display:none!important}body{background:#fff}}
 </style>
+<script>try{if(window.top!==window.self)document.documentElement.classList.add('framed')}catch(e){document.documentElement.classList.add('framed')}</script>
 </head>
 <body data-view="title">
 <a class="skip" href="#main">Skip to the content</a>

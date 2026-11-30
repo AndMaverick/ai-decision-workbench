@@ -45,3 +45,11 @@ test('both pages compile and carry no leftover placeholders', () => {
     scripts.forEach((s) => assert.doesNotThrow(() => new vm.Script(s)));
   });
 });
+
+test('both pages tighten the title screen when framed by another site', () => {
+  Object.keys(VARIANTS).forEach((name) => {
+    const html = build(name);
+    assert.ok(html.includes('.framed .skyline{display:none}'));
+    assert.ok(html.includes("classList.add('framed')"));
+  });
+});
