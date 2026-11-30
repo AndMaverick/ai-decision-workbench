@@ -86,6 +86,10 @@ node --test
 
 They cover the labor baseline, first year cost, the exact boundaries of the quality threshold and the setup budget, the synthetic scenario, and the rule that a favorable estimate alone never reaches pilot candidate. They also check that exported briefs escape what a user types.
 
+## The course
+
+The Workbench is the lab for a two module course plan, **AI Product Decision Lab: From Use Case to Controlled Pilot**. Eight lessons walk one real workflow from a vague proposal to a decision ready pilot plan. Each has a script, an exercise, and a printable worksheet. Start with [`leland-plus/COURSE_BRIEF.md`](leland-plus/COURSE_BRIEF.md), then `leland-plus/module-1/`. The complete workbook is `leland-plus/AI_Product_Decision_Lab_Workbook.pdf`.
+
 ## Commission an expert readout
 
 The tool organizes the decision. Andrew can review the specific system, assumptions, and evidence with your team.
@@ -96,6 +100,8 @@ The tool organizes the decision. Andrew can review the specific system, assumpti
 - **Monthly AI Operating Counsel, $3,500:** eight hours over 30 days for linked product, architecture, evaluation, governance, and economics decisions
 
 Async review, preparation, written work, and any live session are included within the purchased time. Each offer has a defined scope. Monthly counsel is a one time purchase; clients rebook when they want another month.
+
+Each offer's scope, inputs, and boundary are written out in [`OFFERS.md`](OFFERS.md).
 
 ## Scope and limits
 

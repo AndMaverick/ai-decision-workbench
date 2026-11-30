@@ -255,3 +255,10 @@ test('the current process shows the optional current success figure without gati
   assert.equal(route(r, 'current').success, null);
   assert.equal(r.decision.code, 'pilot_candidate');
 });
+
+test('every relative link in the README points at a file that exists', () => {
+  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+  const links = [...readme.matchAll(/\]\((?!https?:|mailto:|#)([^)#]+)\)/g)].map((m) => m[1]);
+  assert.ok(links.length >= 2);
+  for (const l of links) assert.ok(fs.existsSync(path.join(__dirname, '..', l)), l + ' is missing');
+});
