@@ -98,6 +98,12 @@ Walk with the arrow keys or A and D. Jump with Space. Press E near anything to o
 
 No account, API key, model call, package installation, or server is required. Calculations run in the browser. Your entries stay on your device unless you choose to export them.
 
+## Two pages, one source
+
+The Atlas ships as two single file pages built from the same source in `src/`. `index.html` is the page for people who find it through Leland. `mao/index.html` is the same Atlas for people who arrive from the MAO Index, with a short lead in on the title screen and a link back at the end. Nothing else differs.
+
+Edit the files in `src/`, then run `node build.js` to rewrite both pages. A test fails if either page no longer matches its source, so the two cannot drift apart.
+
 ## Check the arithmetic
 
 The calculations and the consequence rules live in three clearly marked blocks inside `index.html`: `CORE` for the arithmetic and the evidence gate, `ATLAS` for the consequences, the risk register and the plans, and `WORLD` for the rooms and the walking. The tests load those same blocks. Run them with Node 18 or newer:

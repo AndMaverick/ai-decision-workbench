@@ -12,7 +12,7 @@ try { ({ chromium } = require('playwright')); } catch (e) { console.log('Playwri
   const page = await browser.newPage({ viewport: { width: 1280, height: 820 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
+  await page.goto('file://' + path.resolve(__dirname, '..', process.argv[2] || 'index.html'));
 
   // Walk to the first station and open it with the keyboard.
   await page.click('[data-action=begin]');
