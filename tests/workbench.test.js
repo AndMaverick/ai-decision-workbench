@@ -222,7 +222,7 @@ test('importing ignores unknown fields and coerces nothing into a pass', () => {
 
 test('the page contains no network calls or remote resources', () => {
   assert.ok(!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon|<script[^>]+src=|<link[^>]+href=|https?:\/\/(?!www\.w3)/i.test(
-    html.replace(/mailto:[^"]+/g, '').replace(/https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]+/g, '')
+    html.replace(/mailto:[^"]+/g, '').replace(/https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]+/g, '').replace(/https:\/\/www\.andmaverick\.com\/mao-index/g, '').replace(/https:\/\/github\.com\/AndMaverick\/ai-decision-workbench\/blob\/main\/examples\/[a-z-]+\.md/g, '')
   ), 'index.html should not load or call anything remote');
 });
 

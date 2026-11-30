@@ -16,6 +16,8 @@ Get a clear read on one AI workflow before the architecture hardens.
 
 **Boundary:** one workflow and up to three supplied artifacts. No code changes, vendor legal review, or ongoing Slack access.
 
+**See the deliverable first:** [a sample readout](examples/architecture-readout-sample.md) on the synthetic support triage example.
+
 ## 2. Build or Buy Decision Brief, $1,000
 
 **Time:** 2 hours. **Delivery:** asynchronous.

@@ -1544,7 +1544,12 @@ const WORLD = (function (WB, ATLAS) {
   }
   /* Stripe Payment Links, one per written offer. Plain outbound anchors, no scripts, no network calls.
      Leave a value empty and that offer falls back to email. */
-  var PAY = { readout: '', brief: '', gate: '', counsel: '' };
+  var PAY = {
+    readout: 'https://buy.stripe.com/dRmeVd08R5E0foKbEJb7y0m',
+    brief: 'https://buy.stripe.com/3cIcN508R9Ug5Oa6kpb7y0n',
+    gate: 'https://buy.stripe.com/3cIcN5aNv0jG1xU4chb7y0o',
+    counsel: 'https://buy.stripe.com/7sYbJ1g7P1nK6SegZ3b7y0p'
+  };
   var MAIL = 'mailto:andrew@andmaverick.com?subject=Decision%20Atlas%20readout';
   function buyLink(key, label) {
     var url = PAY[key];
@@ -1563,7 +1568,7 @@ const WORLD = (function (WB, ATLAS) {
       row('brief', 'Build or Buy Decision Brief', '$1,000', 'a written comparison of the options, their assumptions, and a bounded pilot recommendation.') +
       row('gate', 'AI Evaluation and Release Gate', '$2,000', 'review of one workflow, an evaluation plan, failure cases, ownership, and release criteria.') +
       row('counsel', 'Monthly AI Operating Counsel', '$3,500', 'eight hours over 30 days for linked product, architecture, evaluation, governance and economics decisions.') +
-      '</ul><p class="small muted">Async review, preparation, written work, and any live session are included within the purchased time. Monthly counsel is a one time purchase; clients rebook when they want another month. ' + (payOpen() ? 'Payment is handled by Stripe on its own page, and nothing you entered in the Atlas is sent with it.' : '') + ' Questions first? <a href="' + MAIL + '">andrew@andmaverick.com</a></p></div>';
+      '</ul><p class="small muted">See what the $500 readout looks like first: <a href="https://github.com/AndMaverick/ai-decision-workbench/blob/main/examples/architecture-readout-sample.md" target="_blank" rel="noopener noreferrer">a sample readout on the synthetic example</a>.</p><p class="small muted">Async review, preparation, written work, and any live session are included within the purchased time. Monthly counsel is a one time purchase; clients rebook when they want another month. ' + (payOpen() ? 'Payment is handled by Stripe on its own page, and nothing you entered in the Atlas is sent with it.' : '') + ' Questions first? <a href="' + MAIL + '">andrew@andmaverick.com</a></p><p class="small muted">Want the organization wide view first? Take the free <a href="https://www.andmaverick.com/mao-index" target="_blank" rel="noopener noreferrer">MAO Index</a>, a fifteen question assessment of Model, Action and Orchestration.</p></div>';
   }
   function downloadButtons() {
     return '<div class="btns noprint"><button type="button" class="primary" data-action="dl-brief">Download the decision brief</button><button type="button" data-action="dl-register">Download the risk register (CSV)</button><button type="button" data-action="dl-plan">Download the plan (Markdown)</button><button type="button" data-action="dl-record">Download the record (JSON)</button></div>';
