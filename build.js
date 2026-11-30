@@ -21,9 +21,14 @@ const LELAND_LEADIN =
   '          <p class="small muted" style="margin-top:10px">Here from Leland? Bring one real AI idea from your own work. ' +
   'The Atlas shows what it would take to earn a pilot, and you leave with a decision brief you can take to your team.</p>\n';
 
+const PAY_DIRECT = "{ readout: 'https://buy.stripe.com/dRmeVd08R5E0foKbEJb7y0m', brief: 'https://buy.stripe.com/3cIcN508R9Ug5Oa6kpb7y0n', gate: 'https://buy.stripe.com/3cIcN5aNv0jG1xU4chb7y0o', counsel: 'https://buy.stripe.com/7sYbJ1g7P1nK6SegZ3b7y0p' }";
+const PAY_NONE = "{ readout: '', brief: '', gate: '', counsel: '' }";
+
+const MAIL_DIRECT = "'mailto:andrew@andmaverick.com?subject=Decision%20Atlas%20readout'";
+
 const VARIANTS = {
-  leland: { file: 'index.html', leadin: LELAND_LEADIN, note: "''" },
-  mao: { file: path.join('mao', 'index.html'), leadin: MAO_LEADIN, note: MAO_NOTE }
+  leland: { file: 'index.html', leadin: LELAND_LEADIN, note: "''", offers: "'leland'", pay: PAY_NONE, mail: "''", book: "'https://www.joinleland.com/coach/andrew-quillen/ai-services'" },
+  mao: { file: path.join('mao', 'index.html'), leadin: MAO_LEADIN, note: MAO_NOTE, offers: "'direct'", pay: PAY_DIRECT, mail: MAIL_DIRECT, book: "''" }
 };
 
 function build(name) {
@@ -39,6 +44,10 @@ function build(name) {
   Object.keys(parts).forEach((k) => { t = t.split(k).join(parts[k]); });
   t = t.split('{{MAO_LEADIN}}').join(v.leadin);
   t = t.split('{{MAO_NOTE}}').join(v.note);
+  t = t.split('{{OFFERS_MODE}}').join(v.offers);
+  t = t.split('{{PAY_LINKS}}').join(v.pay);
+  t = t.split('{{MAIL_LINK}}').join(v.mail);
+  t = t.split('{{LELAND_BOOK}}').join(v.book);
   if (/\{\{[A-Z_]+\}\}/.test(t)) throw new Error('Unreplaced placeholder in the ' + name + ' build');
   return t;
 }

@@ -149,13 +149,8 @@
   }
   /* Stripe Payment Links, one per written offer. Plain outbound anchors, no scripts, no network calls.
      Leave a value empty and that offer falls back to email. */
-  var PAY = {
-    readout: 'https://buy.stripe.com/dRmeVd08R5E0foKbEJb7y0m',
-    brief: 'https://buy.stripe.com/3cIcN508R9Ug5Oa6kpb7y0n',
-    gate: 'https://buy.stripe.com/3cIcN5aNv0jG1xU4chb7y0o',
-    counsel: 'https://buy.stripe.com/7sYbJ1g7P1nK6SegZ3b7y0p'
-  };
-  var MAIL = 'mailto:andrew@andmaverick.com?subject=Decision%20Atlas%20readout';
+  var PAY = {{PAY_LINKS}};
+  var MAIL = {{MAIL_LINK}};
   function buyLink(key, label) {
     var url = PAY[key];
     if (/^https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]+$/.test(url)) {
@@ -164,7 +159,16 @@
     return '<a class="btn" href="' + MAIL + '">Ask about this</a>';
   }
   function payOpen() { return Object.keys(PAY).some(function (k) { return /^https:\/\/buy\.stripe\.com\//.test(PAY[k]); }); }
+  var OFFERS_MODE = {{OFFERS_MODE}};
+  /* Leland page: booking and payment stay on Leland. No prices, no Stripe, no email. */
+  var LELAND_BOOK = {{LELAND_BOOK}};
+  function lelandOffersHTML() {
+    return '<div class="offers"><h3>Take it to a real review</h3><p>The Atlas organizes the decision. If you want your actual system, assumptions and evidence reviewed, book a session with Andrew on Leland. Booking and payment happen there, and nothing you entered in the Atlas is sent with it.</p>' +
+      '<div class="buy"><a class="btn primary" href="' + LELAND_BOOK + '" target="_blank" rel="noopener noreferrer">Book on Leland</a></div>' +
+      '<p class="small muted">See what a readout looks like first: <a href="https://github.com/AndMaverick/ai-decision-workbench/blob/main/examples/architecture-readout-sample.md" target="_blank" rel="noopener noreferrer">a sample readout on the synthetic example</a>.</p></div>';
+  }
   function offersHTML() {
+    if (OFFERS_MODE === 'leland') return lelandOffersHTML();
     function row(key, title, price, text) {
       return '<li><strong>' + h(title) + ', ' + h(price) + ':</strong> ' + h(text) + '<div class="buy">' + buyLink(key, 'Buy for ' + price) + '</div></li>';
     }

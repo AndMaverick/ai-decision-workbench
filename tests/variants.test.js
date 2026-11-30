@@ -38,11 +38,20 @@ test('the MAO Index page links to the Index and says why the Atlas exists', () =
   assert.ok(html.includes('Came from the MAO Index?'));
 });
 
-test('the two pages differ only by the MAO Index link', () => {
+test('booking and payment: Leland page stays on Leland, MAO page pays directly', () => {
+  const leland = build('leland');
+  const mao = build('mao');
+  assert.ok(!/buy\.stripe\.com/.test(leland), 'no Stripe on the Leland page');
+  assert.ok(!/mailto:/.test(leland), 'no email route on the Leland page');
+  assert.ok(leland.includes('https://www.joinleland.com/coach/andrew-quillen/ai-services'));
+  assert.ok(!/joinleland/.test(mao), 'no Leland link on the MAO page');
+  assert.equal((mao.match(/buy\.stripe\.com\/[A-Za-z0-9_]+/g) || []).length, 4, 'four payment links on the MAO page');
+});
+
+test('the Leland page is the only one that names Leland, and the MAO link only appears on the MAO page', () => {
   const a = urls(build('leland'));
-  const b = urls(build('mao'));
-  assert.deepEqual([...a].filter((u) => !b.has(u)), []);
-  assert.deepEqual([...b].filter((u) => !a.has(u)), [MAO_URL]);
+  assert.ok(![...a].some((u) => u.startsWith(MAO_URL)));
+  assert.ok(urls(build('mao')).has(MAO_URL));
 });
 
 test('both pages compile and carry no leftover placeholders', () => {
