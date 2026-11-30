@@ -111,6 +111,7 @@ test('each gate requirement can block on its own', () => {
     'no written evaluation requirement': (s) => { s.gate.evalRequirement = '  '; },
     'no business owner': (s) => { s.gate.businessOwner = ''; },
     'no operating owner': (s) => { s.gate.operatingOwner = '   '; },
+    'no escalation path': (s) => { s.gate.escalation = ' '; },
     'no stop condition': (s) => { s.gate.stopCondition = ''; },
     'a control missing': (s) => { s.gate.controls.rollback = false; }
   };

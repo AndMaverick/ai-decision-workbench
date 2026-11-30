@@ -3,22 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Decision Workbench</title>
-<meta name="description" content="Decide whether to build, buy, redesign the workflow, or stop, before the spend. Runs entirely in your browser.">
+<title>Decision Atlas by AndMaverick</title>
+<meta name="description" content="A world you walk through to decide whether an AI idea has earned a pilot. Every choice changes what you find next. Runs entirely in your browser.">
 <style>
 :root{
   --bg:#f6f4ef; --surface:#fffdf9; --ink:#1c1b19; --muted:#605d56; --line:#d9d4c8;
-  --accent:#0e5c57; --accent-ink:#ffffff; --focus:#0e5c57;
+  --accent:#0e5c57; --accent-ink:#ffffff; --focus:#0e5c57; --amber:#e0952a;
   --ok-bg:#e3f1e6; --ok-ink:#17512a; --warn-bg:#fbefd2; --warn-ink:#6a4a00;
   --bad-bg:#f6e0dc; --bad-ink:#7a2217; --idle-bg:#ebe8e0; --idle-ink:#4a4740;
   --serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#131312; --surface:#1b1b19; --ink:#ece9e1; --muted:#a8a498; --line:#363530;
-    --accent:#58b8b0; --accent-ink:#0c1514; --focus:#58b8b0;
+    --accent:#58b8b0; --accent-ink:#0c1514; --focus:#58b8b0; --amber:#f0b14e;
     --ok-bg:#183222; --ok-ink:#a6dcb4; --warn-bg:#3a2e0e; --warn-ink:#f0cf86;
     --bad-bg:#3d1d18; --bad-ink:#f0b3a8; --idle-bg:#2a2926; --idle-ink:#bcb8ac;
   }
@@ -28,44 +27,38 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
 .wrap{max-width:900px;margin:0 auto;padding:40px 16px 96px}
 h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2;margin:0}
-h1{font-size:clamp(2rem,5vw,2.9rem);letter-spacing:-.01em}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);letter-spacing:-.015em}
 h2{font-size:1.45rem;margin-bottom:6px}
-h3{font-size:1.05rem;margin-bottom:4px}
+h3{font-size:1.05rem;margin:18px 0 6px}
 p{margin:0 0 12px}
-.eyebrow{font:600 .78rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.eyebrow{font:600 .78rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
 .lede{font-family:var(--serif);font-size:1.25rem;color:var(--muted);margin:12px 0 0;max-width:40em}
-.muted{color:var(--muted)}
-.small{font-size:.88rem}
-section.step{margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.skip{position:absolute;left:8px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:100}
+.skip:focus{top:8px}
+section.step{margin-top:36px;padding-top:26px;border-top:1px solid var(--line)}
 .step-no{font:600 .8rem var(--sans);color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
-.hint{color:var(--muted);font-size:.92rem;margin-bottom:16px}
+.hint{color:var(--muted);font-size:.95rem;margin-bottom:14px}
 label{display:block;font-weight:600;font-size:.92rem;margin:0 0 4px}
 .field{margin-bottom:14px}
 .field .help{display:block;font-weight:400;color:var(--muted);font-size:.84rem;margin-top:2px}
-input[type=text],input[type=number],textarea{
-  width:100%;font:inherit;color:var(--ink);background:var(--surface);
-  border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+input[type=text],input[type=number],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
 textarea{min-height:92px;resize:vertical}
-input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible,.check input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.grid{display:grid;gap:14px}
-.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
-.card h3{margin-bottom:10px}
+.pcard{margin-top:12px}
 .check{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-weight:400;font-size:.95rem}
 .check input{margin-top:4px;width:18px;height:18px;flex:none;accent-color:var(--accent)}
-.baseline{display:flex;flex-wrap:wrap;gap:20px;align-items:baseline;margin-top:6px}
-.big{font:600 1.7rem var(--serif)}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
-button,.btn{font:600 .95rem var(--sans);min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
-button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+button,.btn{font:600 .95rem var(--sans);min-height:44px;padding:10px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.primary,.btn.primary{background:var(--accent);border-color:var(--ink);color:var(--accent-ink);box-shadow:0 3px 0 var(--ink)}
+button.primary:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 button:hover{filter:brightness(.97)}
-.banner{margin-top:22px;padding:12px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn-ink);font-size:.93rem}
+.banner{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn-ink);font-size:.93rem}
 .banner[hidden]{display:none}
-#result{margin-top:40px;padding-top:28px;border-top:2px solid var(--ink)}
-.decision{border-radius:12px;padding:18px 18px 14px;margin:14px 0 20px}
-.decision h3{font-size:1.3rem;margin-bottom:6px}
-.decision p{margin-bottom:8px}
+.decision{border-radius:12px;padding:16px 18px 12px;margin:12px 0 18px;border:2px solid var(--ink)}
+.decision h3{font-size:1.25rem;margin:0 0 6px}.decision p{margin-bottom:8px}
 .d-pilot_candidate{background:var(--ok-bg);color:var(--ok-ink)}
 .d-evidence_required,.d-incomplete{background:var(--warn-bg);color:var(--warn-ink)}
 .d-no_route_qualifies{background:var(--bad-bg);color:var(--bad-ink)}
@@ -73,177 +66,227 @@ button:hover{filter:brightness(.97)}
 table{border-collapse:collapse;width:100%;min-width:640px;font-size:.93rem}
 th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+th.rowh{text-transform:none;letter-spacing:0;font-size:inherit;color:inherit}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-tr:last-child td{border-bottom:0}
+tr:last-child td,tr:last-child th{border-bottom:0}
 .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:600;white-space:nowrap}
 .s-pilot_candidate{background:var(--ok-bg);color:var(--ok-ink)}
 .s-evidence_required,.s-incomplete{background:var(--warn-bg);color:var(--warn-ink)}
 .s-not_qualified{background:var(--bad-bg);color:var(--bad-ink)}
 .s-reference{background:var(--idle-bg);color:var(--idle-ink)}
-ul.gaps{margin:6px 0 0;padding-left:20px}
-ul.gaps li{margin:3px 0}
-.gate li{list-style:none;margin:6px 0}
-.gate{padding:0;margin:8px 0 0}
+.sev-high{background:var(--bad-bg);color:var(--bad-ink)}.sev-medium{background:var(--warn-bg);color:var(--warn-ink)}.sev-low{background:var(--ok-bg);color:var(--ok-ink)}
+ul.gaps,ul.plain{margin:6px 0 10px;padding-left:20px}ul.gaps li,ul.plain li{margin:4px 0}
+ul.gate{padding:0;margin:8px 0 0}ul.gate li{list-style:none;margin:8px 0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+ul.gate .rtext{flex-basis:100%;padding-left:1.8em;color:var(--muted);font-size:.92rem}
 .mark{display:inline-block;width:1.4em;font-weight:700}
-.offers{margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
-.offers ul{padding-left:20px}
-.offers li{margin:8px 0}
-.limits{margin-top:32px;font-size:.9rem;color:var(--muted)}
-.sr{position:absolute;left:-9999px}
-footer{margin-top:40px;font-size:.85rem;color:var(--muted)}
-@media (max-width:720px){.g2,.g3{grid-template-columns:1fr}.wrap{padding-top:28px}}
-@media print{.noprint{display:none!important}body{background:#fff}}
+ul.gate li.ok .mark{color:var(--ok-ink)}ul.gate li.no .mark{color:var(--bad-ink)}
+.limits{margin-top:28px;font-size:.88rem;color:var(--muted)}
+footer.site{margin-top:34px;font-size:.85rem;color:var(--muted)}
+
+/* consequences */
+ul.riplist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.rip{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:.93rem}
+.rip .rmark{grid-row:1 / span 2;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:700 .8rem var(--sans);border:2px solid var(--ink);margin-top:1px}
+.rip .rtext{grid-column:2;color:var(--muted)}
+.rip.none{display:block;color:var(--muted);border-style:dashed}
+.rip.t-good{background:var(--ok-bg)}.rip.t-good .rmark{background:#58a862;color:#fff}
+.rip.t-warn{background:var(--warn-bg)}.rip.t-warn .rmark{background:#f0a93b;color:#1c1b19}
+.rip.t-bad{background:var(--bad-bg)}.rip.t-bad .rmark{background:#d4503a;color:#fff}
+.rip.t-info .rmark{background:#cfd7e6;color:#1c1b19}
+.rip.t-good .rtext,.rip.t-warn .rtext,.rip.t-bad .rtext{color:inherit}
+
+/* HUD */
+.hud{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--ink);color:var(--bg);border-bottom:3px solid var(--accent)}
+.hud button{min-height:38px;padding:6px 12px;border-radius:9px;border:2px solid var(--bg);background:transparent;color:var(--bg);font-size:.85rem;box-shadow:none}
+.hud .brand{font:700 1rem var(--serif);border:0;padding:6px 8px;letter-spacing:.01em;white-space:nowrap}
+.hud nav{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px;scrollbar-width:thin}
+.hud nav[hidden]{display:none}
+.lantern{display:inline-flex;align-items:center;gap:7px;border-color:rgba(255,255,255,.35)!important;white-space:nowrap}
+.lantern[aria-current]{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--bg)!important}
+.lamp{width:12px;height:12px;border-radius:50%;background:#55525c;border:2px solid currentColor;display:inline-block;flex:none}
+.lantern.part .lamp{background:linear-gradient(90deg,var(--amber) 50%,#55525c 50%)}
+.lantern.lit .lamp{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.lantern.stirred .lamp{animation:stir 1.2s ease-in-out infinite}
+@keyframes stir{50%{box-shadow:0 0 0 6px rgba(240,177,78,.45);transform:scale(1.2)}}
+.hud-tools{display:flex;gap:6px;align-items:center;flex:none}
+.hud .count{font-size:.8rem;opacity:.85;white-space:nowrap}
+.chipsyn{background:var(--warn-bg);color:var(--warn-ink);border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.chipsyn[hidden]{display:none}
+
+/* title */
+.hero{display:grid;gap:28px;padding:44px 0 10px}
+.rooms-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:26px 0 8px;padding:0;list-style:none}
+.rooms-list li{background:var(--surface);border:2px solid var(--ink);border-radius:14px;padding:14px 16px;box-shadow:0 4px 0 var(--ink)}
+.rooms-list b{display:block;font:600 1.05rem var(--serif);margin-bottom:2px}
+.rooms-list .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 .85rem var(--sans);margin-right:8px}
+.skyline{height:120px;margin:0 -16px;background:linear-gradient(#1b2348,#3d4d8c);border-radius:0 0 18px 18px;border-bottom:4px solid var(--ink);position:relative;overflow:hidden}
+.skyline i{position:absolute;bottom:0;width:6px;background:#2b3568}
+.skyline i::after{content:"";position:absolute;top:-5px;left:-3px;width:12px;height:12px;border-radius:50%;background:var(--amber)}
+
+/* map */
+.mapwrap{max-width:1100px;margin:0 auto;padding:22px 14px 60px}
+#mapbox{position:relative;aspect-ratio:100/56;background:linear-gradient(#e8dfc6,#f4ecd8);border:3px solid var(--ink);border-radius:18px;overflow:hidden;color:#1c1b19}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #mapbox{background:linear-gradient(#26332f,#1f2a28);color:#d8d2c0}}
+.mapsvg{position:absolute;inset:0;width:100%;height:100%}
+.land{stroke:#1c1b19;stroke-width:.35;opacity:.9}
+.l1{fill:#5a68b5}.l2{fill:#d8a64e}.l3{fill:#e2894a}.l4{fill:#3f8f72}.l5{fill:#8a6db0}.l6{fill:#3b8da3}
+.trail{fill:none;stroke:#1c1b19;stroke-width:.7;stroke-dasharray:1.6 1.2;stroke-linecap:round;stroke-linejoin:round}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--surface);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:6px 10px;min-width:104px;max-width:150px;box-shadow:0 4px 0 var(--ink);text-align:center;min-height:0}
+.node:hover{transform:translate(-50%,-52%);filter:none}
+.node .nno{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#55525c;color:#fff;font:700 .85rem var(--sans);margin-top:-18px;border:2px solid var(--ink)}
+.node.part .nno{background:linear-gradient(90deg,var(--amber) 50%,#55525c 50%)}
+.node.lit .nno{background:var(--amber);color:#1c1b19;box-shadow:0 0 12px var(--amber)}
+.node.warn{border-color:#c0392b}
+.node.stirred{animation:nodepulse 1.4s ease-in-out infinite}
+@keyframes nodepulse{50%{box-shadow:0 4px 0 var(--ink),0 0 0 8px rgba(240,177,78,.5)}}
+.nname{font:700 .82rem/1.15 var(--serif)}.nsub{font:500 .68rem/1.2 var(--sans);color:var(--muted)}
+.avatar{position:absolute;width:30px;height:38px;transform:translate(-50%,-100%);transition:left .9s cubic-bezier(.5,0,.2,1),top .9s cubic-bezier(.5,0,.2,1);pointer-events:none;z-index:3}
+.avatar::before{content:"";position:absolute;left:5px;top:12px;width:20px;height:24px;border-radius:8px;background:#16928a;border:3px solid #1c1b19}
+.avatar::after{content:"";position:absolute;left:3px;top:0;width:24px;height:14px;border-radius:12px 12px 4px 4px;background:#7b4b28;border:3px solid #1c1b19}
+.mapnote{display:grid;gap:14px;grid-template-columns:2fr 1fr;margin-top:18px}
+.legend{font-size:.9rem;color:var(--muted)}
+@media (max-width:760px){.node{min-width:0;padding:4px 6px}.nname{font-size:.66rem}.nsub{display:none}.mapnote{grid-template-columns:1fr}}
+
+/* room */
+.roomwrap{max-width:1180px;margin:0 auto;padding:16px 12px 70px}
+.roomhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin:6px 2px 10px}
+.roomhead h2{font-size:1.5rem;margin:0}.roomhead p{margin:0;color:var(--muted);max-width:44em}
+.stagewrap{position:relative;border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#111;box-shadow:0 5px 0 var(--ink)}
+#cv{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:manipulation;cursor:pointer;background:#111}
+#prompt{position:absolute;left:10px;bottom:8px;right:10px;color:#fff;font-size:.8rem;text-shadow:0 1px 2px #000;pointer-events:none;min-height:1.2em}
+.touch{display:none;justify-content:space-between;gap:10px;margin-top:12px}
+.touch .grp{display:flex;gap:10px;flex:1}
+.touch button{flex:1;height:64px;border-radius:16px;padding:0;font-size:1rem;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 0 var(--ink)}
+.touch button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+@media (hover:none),(pointer:coarse){.touch{display:flex}#prompt{display:none}}
+.keys{margin:10px 2px;color:var(--muted);font-size:.88rem}
+.keys kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;background:var(--surface);font:600 .8rem var(--sans)}
+.panels{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;margin-top:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.panel h3{margin:0 0 8px}
+#station-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.stbtn{width:100%;justify-content:flex-start;gap:10px;text-align:left;font-weight:500;padding:8px 12px;border-width:1px;border-color:var(--line);border-radius:10px}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:var(--idle-bg);flex:none}
+.dot.good{background:#58a862}.dot.warn{background:#f0a93b}.dot.bad{background:#d4503a}.dot.info{background:#cfd7e6}
+@media (max-width:1400px){.hud .count{display:none}}
+@media (max-width:820px){.panels{grid-template-columns:1fr}.hud{flex-wrap:wrap}.hud nav{order:3;flex-basis:100%}.hud nav .lname{display:none}.hud nav .lantern{padding:6px 10px}.hud .count,#btn-sound,#btn-plain{display:none}.hud-tools{margin-left:auto}#mapbox{aspect-ratio:100/84}}
+@media (max-width:820px){.hud nav .lantern[aria-current] .lname{display:inline}}
+
+/* dialog */
+dialog{width:calc(100vw - 20px);max-width:780px;max-height:92vh;padding:0;border:3px solid var(--ink);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 8px 0 var(--ink)}
+dialog::backdrop{background:rgba(8,10,16,.66)}
+.dlg-in{padding:18px 20px 22px}
+.dlg-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+.dlg-head h2{font-size:1.5rem;margin:0}
+.say{background:var(--idle-bg);border-radius:12px;padding:10px 14px;margin:8px 0 16px;font-family:var(--serif);font-size:1.05rem}
+.say .who{display:inline-block;font:700 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--bg);border-radius:999px;padding:1px 9px;margin-right:6px;vertical-align:2px}
+.notes{margin-top:20px;padding-top:12px;border-top:2px dashed var(--line)}
+.notes h3{margin-top:0}
+fieldset.pick{border:0;margin:0 0 16px;padding:0}
+fieldset.pick legend{font-weight:600;font-size:.92rem;margin-bottom:6px;padding:0}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.pickcard{display:grid;grid-template-columns:22px 1fr;gap:2px 8px;align-items:start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:400;background:var(--surface);margin:0}
+.pickcard input{grid-row:1 / span 2;margin-top:3px;width:18px;height:18px;accent-color:var(--accent)}
+.pickcard .pt{font-weight:700}.pickcard .pd{grid-column:2;color:var(--muted);font-size:.86rem}
+.pickcard:has(input:checked){border-color:var(--accent);background:var(--ok-bg);color:var(--ok-ink)}
+.pickcard:has(input:checked) .pd{color:inherit}
+.pickcard:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.steprow{display:grid;grid-template-columns:62px 1fr 210px;gap:8px;align-items:center;margin-bottom:8px}
+.stepno{font:700 .8rem var(--sans);color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.stepname.none{color:var(--muted);font-style:italic}.stepname em{color:var(--muted);font-size:.85rem}
+@media (max-width:640px){.steprow{grid-template-columns:1fr}}
+.week{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.wk{font:700 .8rem var(--sans);color:var(--accent);text-transform:uppercase;letter-spacing:.06em;padding-top:4px}
+.week h3{margin-top:0}.decide{background:var(--idle-bg);border-radius:8px;padding:6px 10px;font-size:.92rem}
+.stress{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.stress h3{margin-top:0}
+.offers{margin-top:26px;padding-top:12px;border-top:2px dashed var(--line)}.offers ul{padding-left:20px}.offers li{margin:8px 0}
+
+/* toasts */
+#toasts{position:fixed;right:14px;bottom:14px;z-index:60;display:grid;gap:8px;width:min(360px,calc(100vw - 20px));pointer-events:none}
+@media (max-width:640px){#toasts{right:10px;left:10px;width:auto}}
+.toast{pointer-events:auto;background:var(--surface);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);font-size:.93rem;animation:rise .3s ease-out}
+.toast.out{opacity:0;transition:opacity .4s}
+.toast.t-good{background:var(--ok-bg);color:var(--ok-ink)}.toast.t-warn{background:var(--warn-bg);color:var(--warn-ink)}.toast.t-bad{background:var(--bad-bg);color:var(--bad-ink)}
+@keyframes rise{from{transform:translateY(14px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.noprint,.hud,#toasts{display:none!important}body{background:#fff}}
 </style>
 </head>
-<body>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">AI Decision Workbench</div>
-    <h1>Before you approve the model, make the decision it has to earn.</h1>
-    <p class="lede">A polished demo can hide an expensive operating problem. Compare build, buy, redesign and stop on one workload, one time horizon, and one evidence gate.</p>
-    <p class="small muted" style="margin-top:14px">Everything runs in this page. No account, no model call, no server. Your entries stay on your device unless you export them.</p>
-    <div class="btns noprint">
-      <button type="button" class="primary" id="btn-example">Load the synthetic example</button>
-      <button type="button" id="btn-clear">Clear everything</button>
-      <button type="button" id="btn-import">Import a saved record</button>
-      <input type="file" id="file-import" accept="application/json,.json" class="sr" aria-label="Import a saved decision record">
-    </div>
-    <div id="synthetic-banner" class="banner" role="status" hidden>
-      Synthetic example loaded. Every number and name here is fictional. Replace every input with evidence approved for your organization before you use the brief for a real decision.
-    </div>
-    <div id="import-error" class="banner" role="alert" hidden></div>
-  </header>
+<body data-view="title">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="hud noprint" id="hud">
+  <button type="button" class="brand" data-action="title">Decision Atlas</button>
+  <nav id="hud-nav" aria-label="Rooms" hidden><span id="lanterns" style="display:contents"></span></nav>
+  <div class="hud-tools">
+    <span class="chipsyn" id="syn-chip" hidden>Synthetic example</span>
+    <span class="count" title="Field notes found">Notes <span id="notes-count">0 of 12</span></span>
+    <button type="button" id="btn-sound" aria-pressed="false">Sound off</button>
+    <button type="button" id="btn-plain">Plain view</button>
+    <button type="button" id="btn-menu">Menu</button>
+  </div>
+</header>
 
-  <section class="step" aria-labelledby="h-work">
-    <div class="step-no">Step 1</div>
-    <h2 id="h-work">Describe the work</h2>
-    <p class="hint">Name the user, the task, the current process, and the outcome the business already cares about.</p>
-    <div class="grid g2">
-      <div class="field"><label for="workflow.user">Who does this work, and for whom</label>
-        <input type="text" id="workflow.user" data-bind="workflow.user" autocomplete="off"></div>
-      <div class="field"><label for="workflow.task">The task</label>
-        <input type="text" id="workflow.task" data-bind="workflow.task" autocomplete="off"></div>
+<main id="main" tabindex="-1">
+  <section id="v-title">
+    <div class="skyline" aria-hidden="true"><i style="left:8%;height:62px"></i><i style="left:19%;height:84px"></i><i style="left:33%;height:52px"></i><i style="left:47%;height:96px"></i><i style="left:61%;height:70px"></i><i style="left:74%;height:88px"></i><i style="left:88%;height:58px"></i></div>
+    <div class="wrap">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">AndMaverick</div>
+          <h1>The Decision Atlas</h1>
+          <p class="lede">A world you walk through to decide whether an AI idea has earned a pilot. Every choice changes what you find in the next room.</p>
+          <p style="margin-top:14px;max-width:40em">Bring a real opportunity. Skip the evaluation and the Launch Gate stays shut and shows what is missing. Pick a vendor because the demo looked fast and the Failure Garden grows something you will have to deal with. Leave with a decision brief, a risk register, a prototype plan and a 30 day sequence.</p>
+          <p class="small muted">Everything runs in this page. No account, no model call, no server. Your entries stay on your device unless you download them.</p>
+          <div class="btns">
+            <button type="button" class="primary" data-action="begin">Begin the walk</button>
+            <button type="button" data-action="example">Load the synthetic example</button>
+            <button type="button" data-action="import">Import a saved record</button>
+            <button type="button" data-action="plain">Use the plain view</button>
+          </div>
+          <div id="import-error" class="banner" role="alert" hidden></div>
+        </div>
+        <ol class="rooms-list" id="rooms-list"></ol>
+        <p class="small muted" style="max-width:46em">Walk with the arrow keys or A and D. Jump with Space. Press E near anything to open it. On a phone, use the buttons on the room. Every station is also a button in a list under the room, and the plain view shows the whole decision as a form.</p>
+        <p class="small muted" style="max-width:46em">Built around the Model, Action, Orchestration framework by Andrew Quillen, who worked on product and content strategy at OpenAI during the GPT-2 and GPT-3 years and served as a hiring manager. At Spotify, he led AI Product Experience. At Coinbase, he advised on AI strategy.</p>
+      </div>
+      <p class="limits">This tool helps teams organize a decision. It does not conduct a security review, certify compliance, test source code, validate vendor claims, or authorize deployment. Review privacy, security, legal and operational requirements with the owners responsible for them.</p>
+      <footer class="site">Decision Atlas by AndMaverick LLC. MIT licensed.</footer>
     </div>
-    <div class="field"><label for="workflow.process">How it is done today</label>
-      <textarea id="workflow.process" data-bind="workflow.process"></textarea></div>
-    <div class="field"><label for="workflow.outcome">The business result this must improve
-        <span class="help">A result the business already measures, not a model metric.</span></label>
-      <textarea id="workflow.outcome" data-bind="workflow.outcome"></textarea></div>
-    <div class="card">
-      <h3>Current labor baseline</h3>
-      <div class="grid g3">
-        <div class="field"><label for="workload.tasks">Tasks per month</label>
-          <input type="number" id="workload.tasks" data-bind="workload.tasks" min="0" step="any" inputmode="decimal"></div>
-        <div class="field"><label for="workload.minutes">Minutes per task</label>
-          <input type="number" id="workload.minutes" data-bind="workload.minutes" min="0" step="any" inputmode="decimal"></div>
-        <div class="field"><label for="workload.rate">Loaded labor cost per hour (USD)</label>
-          <input type="number" id="workload.rate" data-bind="workload.rate" min="0" step="any" inputmode="decimal"></div>
-      </div>
-      <div class="grid g2">
-        <div class="field"><label for="workload.quality">Current task success (percent), optional
-          <span class="help">Shown beside each route. It does not change the gate.</span></label>
-          <input type="number" id="workload.quality" data-bind="workload.quality" min="0" max="100" step="any" inputmode="decimal"></div>
-      </div>
-      <div class="baseline" aria-live="polite">
-        <span>Monthly baseline <span class="big" id="out-base-month">Not entered</span></span>
-        <span class="muted">Twelve months <strong id="out-base-year">Not entered</strong></span>
+  </section>
+
+  <section id="v-map" hidden>
+    <div class="mapwrap">
+      <div class="roomhead"><h2>The Atlas</h2><p>Six rooms, any order. A lit lantern means the room is complete. A glowing lantern means something you did elsewhere changed it.</p></div>
+      <div id="mapbox"></div>
+      <div class="mapnote">
+        <div><div id="map-verdict" class="decision d-incomplete"></div></div>
+        <div class="legend"><p><strong>Model, Action, Orchestration.</strong> The Model Market is where you weigh the model. The Workflow Floor is where you decide the actions and how the pieces are coordinated.</p><p>Nothing here is scored. A lit room means you made the decisions in it, not that they were right.</p></div>
       </div>
     </div>
   </section>
 
-  <section class="step" aria-labelledby="h-routes">
-    <div class="step-no">Step 2</div>
-    <h2 id="h-routes">Compare the routes</h2>
-    <p class="hint">Enter your own estimates for each route. The Workbench uses the same workload and a twelve month horizon for all of them. It supplies no prices and checks no vendor claims.</p>
-    <div class="grid g3" id="route-inputs"></div>
-  </section>
-
-  <section class="step" aria-labelledby="h-mao">
-    <div class="step-no">Step 3</div>
-    <h2 id="h-mao">Map the system</h2>
-    <p class="hint">Use Model, Action, Orchestration to make the design decisions visible.</p>
-    <div class="field"><label for="mao.model">Model: what performs the reasoning, and how will its quality be evaluated?</label>
-      <textarea id="mao.model" data-bind="mao.model"></textarea></div>
-    <div class="field"><label for="mao.action">Action: what may the system do with its output?</label>
-      <textarea id="mao.action" data-bind="mao.action"></textarea></div>
-    <div class="field"><label for="mao.orchestration">Orchestration: how are tools, handoffs, exceptions and recovery coordinated?</label>
-      <textarea id="mao.orchestration" data-bind="mao.orchestration"></textarea></div>
-  </section>
-
-  <section class="step" aria-labelledby="h-gate">
-    <div class="step-no">Step 4</div>
-    <h2 id="h-gate">Set the evidence gate</h2>
-    <p class="hint">Define the success threshold, the evaluation set, the human owners and the stop condition before you expand the system's authority.</p>
-    <div class="grid g2">
-      <div class="field"><label for="gate.threshold">Quality threshold (percent success)</label>
-        <input type="number" id="gate.threshold" data-bind="gate.threshold" min="0" max="100" step="any" inputmode="decimal"></div>
-      <div class="field"><label for="gate.budget">Setup budget (USD)</label>
-        <input type="number" id="gate.budget" data-bind="gate.budget" min="0" step="any" inputmode="decimal"></div>
-    </div>
-    <div class="field"><label for="gate.evalRequirement">Evaluation requirement
-        <span class="help">What the evaluation set must contain and how a case counts as passed.</span></label>
-      <textarea id="gate.evalRequirement" data-bind="gate.evalRequirement"></textarea></div>
-    <div class="grid g2">
-      <div class="field"><label for="gate.evalRequired">Evaluation cases required</label>
-        <input type="number" id="gate.evalRequired" data-bind="gate.evalRequired" min="0" step="1" inputmode="numeric"></div>
-      <div class="field"><label for="gate.evalCompleted">Evaluation cases completed</label>
-        <input type="number" id="gate.evalCompleted" data-bind="gate.evalCompleted" min="0" step="1" inputmode="numeric"></div>
-    </div>
-    <div class="grid g2">
-      <div class="field"><label for="gate.businessOwner">Business owner</label>
-        <input type="text" id="gate.businessOwner" data-bind="gate.businessOwner" autocomplete="off"></div>
-      <div class="field"><label for="gate.operatingOwner">Operating owner</label>
-        <input type="text" id="gate.operatingOwner" data-bind="gate.operatingOwner" autocomplete="off"></div>
-    </div>
-    <div class="field"><label for="gate.stopCondition">Written stop condition
-        <span class="help">The measured result that ends the pilot, and who acts on it.</span></label>
-      <textarea id="gate.stopCondition" data-bind="gate.stopCondition"></textarea></div>
-    <fieldset style="border:0;padding:0;margin:0">
-      <legend style="font-weight:600;font-size:.92rem;margin-bottom:4px">Operating controls in place</legend>
-      <div id="control-inputs"></div>
-    </fieldset>
-  </section>
-
-  <section id="result" aria-labelledby="h-result" tabindex="-1">
-    <div class="step-no">Result</div>
-    <h2 id="h-result">The decision record</h2>
-    <div id="decision" class="decision" aria-live="polite"></div>
-    <div class="tablewrap"><table id="route-table">
-      <caption class="sr">Route comparison over twelve months</caption>
-      <thead><tr>
-        <th scope="col">Route</th><th scope="col" class="num">Monthly operating</th><th scope="col" class="num">Setup</th>
-        <th scope="col" class="num">First year</th><th scope="col" class="num">Against current, first year</th>
-        <th scope="col" class="num">Success estimate</th><th scope="col">Status</th>
-      </tr></thead>
-      <tbody></tbody>
-    </table></div>
-    <div id="route-gaps" style="margin-top:18px"></div>
-    <h3 style="margin-top:26px">Evidence gate</h3>
-    <ul id="gate-list" class="gate"></ul>
-    <p class="small muted" style="margin-top:14px">Passing the gate makes a route a pilot candidate. It does not approve production deployment.</p>
-    <div class="btns noprint">
-      <button type="button" class="primary" id="btn-brief">Download the decision brief</button>
-      <button type="button" id="btn-record">Download the record (JSON)</button>
-      <button type="button" id="btn-print">Print</button>
+  <section id="v-room" hidden>
+    <div class="roomwrap">
+      <div class="roomhead"><h2 id="room-name"></h2><p id="room-goal"></p></div>
+      <div class="stagewrap">
+        <canvas id="cv" width="960" height="540" tabindex="0" role="img" aria-label="A side view of the room"></canvas>
+        <div id="prompt" aria-hidden="true"></div>
+      </div>
+      <div class="touch noprint"><div class="grp"><button type="button" id="t-left" aria-label="Walk left">Left</button><button type="button" id="t-right" aria-label="Walk right">Right</button></div><div class="grp"><button type="button" id="t-jump" aria-label="Jump">Jump</button><button type="button" id="t-act" aria-label="Open what is near">Open</button></div></div>
+      <p class="keys"><kbd>Arrows</kbd> or <kbd>A</kbd> <kbd>D</kbd> walk, <kbd>Space</kbd> jump, <kbd>E</kbd> open what is near, <kbd>M</kbd> the map. Click or tap any station. <span id="room-lit"></span>. <span id="room-notes"></span>.</p>
+      <div class="panels">
+        <div class="panel"><h3>Stations in this room</h3><ul id="station-list"></ul><p class="small muted" style="margin-top:10px"><button type="button" data-action="map" style="min-height:36px">Back to the map</button></p></div>
+        <div class="panel"><h3>What the world noticed here</h3><ul class="riplist" id="room-ripples" aria-live="polite"></ul></div>
+      </div>
     </div>
   </section>
 
-  <section class="offers noprint" aria-labelledby="h-offers">
-    <h2 id="h-offers">Commission an expert readout</h2>
-    <p>The tool organizes the decision. Andrew can review the specific system, assumptions and evidence with your team.</p>
-    <ul>
-      <li><strong>AI Architecture Readout, $500:</strong> one workflow, a concise Model, Action, Orchestration readout, and the next design gate.</li>
-      <li><strong>Build or Buy Decision Brief, $1,000:</strong> a written comparison of the options, their assumptions, and a bounded pilot recommendation.</li>
-      <li><strong>AI Evaluation and Release Gate, $2,000:</strong> review of one workflow, an evaluation plan, failure cases, ownership, and release criteria.</li>
-      <li><strong>Monthly AI Operating Counsel, $3,500:</strong> eight hours over 30 days for linked product, architecture, evaluation, governance and economics decisions.</li>
-    </ul>
-    <p class="small muted">Async review, preparation, written work, and any live session are included within the purchased time. Each offer has a defined scope. Monthly counsel is a one time purchase; clients rebook when they want another month.</p>
-    <p><a href="mailto:andrew@andmaverick.com?subject=AI%20Decision%20Workbench%20readout">andrew@andmaverick.com</a></p>
-  </section>
+  <section id="v-plain" hidden></section>
+</main>
 
-  <p class="limits">This tool helps teams organize a decision. It does not conduct a security review, certify compliance, test source code, validate vendor claims, or authorize deployment. Review privacy, security, legal and operational requirements with the owners responsible for them.</p>
-  <footer>AI Decision Workbench by AndMaverick LLC. MIT licensed.</footer>
-</div>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<div id="toasts" aria-live="polite"></div>
+<input type="file" id="file-import" accept="application/json,.json" class="sr" aria-label="Import a saved decision record" tabindex="-1">
 
 <script>
 /* CORE:BEGIN */
@@ -269,6 +312,33 @@ const WB = (function () {
     { id: 'limits', label: 'The system can only take the actions listed in the Action map' }
   ];
 
+  // The choices the Atlas records. Anything outside these lists is treated as not chosen.
+  var ENUMS = {
+    signal: ['anecdote', 'observed', 'measured'],
+    kind: ['judgment', 'rule', 'external'],
+    actor: ['model', 'software', 'human'],
+    data: ['public', 'internal', 'customer', 'regulated'],
+    latency: ['batch', 'interactive'],
+    team: ['none', 'some', 'strong'],
+    pick: ['build', 'buy', 'redesign'],
+    reason: ['fast', 'cheap', 'fit'],
+    response: ['ignore', 'test', 'control', 'redesign']
+  };
+  var STEP_SLOTS = 5;
+  var SPECIMENS = ['edge', 'bad', 'privacy', 'lockin', 'cost', 'drift'];
+
+  function emptyAtlas() {
+    var steps = [], garden = {}, i;
+    for (i = 0; i < STEP_SLOTS; i++) steps.push({ name: '', kind: '', actor: '' });
+    SPECIMENS.forEach(function (id) { garden[id] = ''; });
+    return {
+      pitch: '', signal: '', steps: steps,
+      market: { data: '', latency: '', team: '', pick: '', reason: '', diligence: { data: false, exit: false, pricing: false } },
+      garden: garden
+    };
+  }
+  function oneOf(v, list) { return list.indexOf(v) !== -1 ? v : ''; }
+
   function blankRoute() { return { monthly: '', setup: '', success: '', measured: false }; }
 
   function emptyState() {
@@ -282,8 +352,9 @@ const WB = (function () {
       mao: { model: '', action: '', orchestration: '' },
       gate: {
         threshold: '', budget: '', evalRequirement: '', evalRequired: '', evalCompleted: '',
-        businessOwner: '', operatingOwner: '', stopCondition: '', controls: controls
-      }
+        businessOwner: '', operatingOwner: '', escalation: '', stopCondition: '', controls: controls
+      },
+      atlas: emptyAtlas()
     };
   }
 
@@ -314,8 +385,22 @@ const WB = (function () {
       evalRequired: '120', evalCompleted: '0',
       businessOwner: 'Director of Customer Operations (fictional)',
       operatingOwner: 'Support quality lead (fictional)',
+      escalation: 'The reviewing specialist escalates to the support quality lead the same day. Anything involving billing, security or a complaint goes to a person with no model draft.',
       stopCondition: 'Pause if quality falls below 92% or escalation misses exceed 1% in the pilot.',
       controls: { review: true, rollback: true, logging: true, limits: true }
+    };
+    s.atlas = {
+      pitch: 'We should use AI on our support tickets.',
+      signal: 'observed',
+      steps: [
+        { name: 'Read the ticket and classify it', kind: 'judgment', actor: 'model' },
+        { name: 'Draft a reply for review', kind: 'judgment', actor: 'model' },
+        { name: 'Recommend whether to escalate', kind: 'judgment', actor: 'model' },
+        { name: 'A specialist approves and sends the reply', kind: 'external', actor: 'human' },
+        { name: 'Update the account if needed', kind: 'external', actor: 'human' }
+      ],
+      market: { data: 'customer', latency: 'batch', team: 'some', pick: 'build', reason: 'fit', diligence: { data: true, exit: true, pricing: false } },
+      garden: { edge: 'test', bad: 'control', privacy: 'control', lockin: 'test', cost: '', drift: 'test' }
     };
     return s;
   }
@@ -381,6 +466,7 @@ const WB = (function () {
       owners: { ok: ownersMissing.length === 0, missing: ownersMissing },
       controls: { ok: controlsMissing.length === 0, missing: controlsMissing },
       stop: { ok: txt(g.stopCondition) !== '' },
+      escalation: { ok: txt(g.escalation) !== '' },
       threshold: pct(g.threshold),
       budget: num(g.budget)
     };
@@ -426,6 +512,7 @@ const WB = (function () {
     if (!gate.evaluation.requirementWritten) out.gaps.push('Write the evaluation requirement.');
     if (!gate.owners.ok) out.gaps.push('Name the ' + gate.owners.missing.join(' and ') + '.');
     if (!gate.controls.ok) out.gaps.push('Put these controls in place: ' + gate.controls.missing.join('; ') + '.');
+    if (!gate.escalation.ok) out.gaps.push('Write the escalation path: who a person calls when the system is wrong or unsure.');
     if (!gate.stop.ok) out.gaps.push('Write the stop condition.');
     out.status = out.gaps.length ? 'evidence_required' : 'pilot_candidate';
     return out;
@@ -502,6 +589,59 @@ const WB = (function () {
 
   function dateStamp(now) { return (now || new Date()).toISOString().slice(0, 10); }
 
+
+  function signed(n) { return n >= 0 ? 'saves ' + money(n) : 'costs ' + money(-n) + ' more'; }
+
+  // Four questions that stress the case, computed from the entries. They invent nothing.
+  function stressTests(s) {
+    var r = evaluate(s), base = r.baseline, cards = [];
+    var proposed = r.routes.filter(function (x) { return PROPOSED.indexOf(x.id) !== -1; });
+
+    var c1 = { title: 'What if volume is 25% lower?' };
+    var withCost = proposed.filter(function (x) { return x.firstYear !== null; });
+    if (!base.complete) c1.text = 'Enter the workload first. Then this card shows how far the case against today moves when volume falls.';
+    else if (!withCost.length) c1.text = 'Enter the route estimates, then this card shows how the first year result moves when volume falls.';
+    else {
+      var low = base.monthly * 0.75;
+      c1.text = 'At 25% lower volume the current process costs ' + money(low) + ' a month instead of ' + money(base.monthly) + '. First year against it: ' +
+        withCost.map(function (x) { return x.label + ' ' + signed(base.yearly - x.firstYear) + ' now, ' + signed(low * 12 - x.firstYear) + ' at lower volume'; }).join('; ') +
+        '. Your route estimates are typed in, so re-estimate them at the lower volume before you trust these figures.';
+    }
+    cards.push(c1);
+
+    var c2 = { title: 'What if the measured quality is lower than the estimate?' };
+    var thr = r.gate.threshold;
+    var withQ = proposed.filter(function (x) { return x.success !== null; });
+    if (thr === null || !withQ.length) c2.text = 'Enter the success estimates and the quality threshold first.';
+    else c2.text = withQ.map(function (x) {
+      var m = x.success - thr;
+      return x.label + (m >= 0 ? ' clears the ' + points(thr) + '% threshold by ' + points(m) + ' points' : ' is ' + points(-m) + ' points under the ' + points(thr) + '% threshold');
+    }).join('. ') + '. A measured result lower than the estimate by more than the margin fails the gate. That is why the gate asks for a measured result.';
+    cards.push(c2);
+
+    var c3 = { title: 'What if review takes twice as long?' };
+    var q = proposed.filter(function (x) { return x.status === 'pilot_candidate' || x.status === 'evidence_required'; })
+      .sort(function (a, b) { return a.firstYear - b.firstYear; });
+    if (q.length >= 2) {
+      var flip = (q[1].firstYear - q[0].firstYear) / HORIZON_MONTHS;
+      var share = q[0].monthly > 0 ? ' (' + Math.round(flip / q[0].monthly * 100) + '%)' : '';
+      c3.text = q[0].label + ' stays the lowest first year cost until its monthly cost rises by ' + money(Math.round(flip)) + share + '. If review takes twice as long, re-enter the monthly estimate and see whether you cross that line.';
+    } else if (q.length === 1) {
+      c3.text = 'Only ' + q[0].label + ' meets the threshold and budget, so there is no ranking to protect. The test is whether it holds against the current process when review takes longer.';
+    } else c3.text = 'No route meets the threshold and the budget yet, so there is no ranking to test.';
+    cards.push(c3);
+
+    var c4 = { title: 'What does the setup estimate leave out?' };
+    var withS = proposed.filter(function (x) { return x.setup !== null; });
+    if (r.gate.budget === null || !withS.length) c4.text = 'Enter the setup estimates and the budget first.';
+    else c4.text = withS.map(function (x) {
+      var h = r.gate.budget - x.setup;
+      return x.label + (h >= 0 ? ' leaves ' + money(h) + ' of the setup budget' : ' is ' + money(-h) + ' over the setup budget');
+    }).join('. ') + '. Check what each estimate leaves out: integration, evaluation, monitoring, and the human time that remains.';
+    cards.push(c4);
+    return cards;
+  }
+
   function buildRecord(s, now) {
     var r = evaluate(s);
     return {
@@ -519,7 +659,7 @@ const WB = (function () {
         monthly_labor_baseline: 'tasks per month x minutes per task / 60 x loaded labor cost per hour',
         first_year_cost: 'monthly operating estimate x 12 + one time setup estimate',
         qualifies: 'success estimate >= quality threshold AND setup estimate <= setup budget',
-        pilot_candidate: 'qualifies AND success measured on completed evaluation cases AND owners named AND controls in place AND stop condition written',
+        pilot_candidate: 'qualifies AND success measured on completed evaluation cases AND owners named AND controls in place AND escalation path and stop condition written',
         against_current: 'current first year labor cost - route first year cost'
       },
       limits: 'Entered values are estimates unless marked as measured. The record does not validate vendor claims, review security, certify compliance or authorize deployment.'
@@ -546,15 +686,29 @@ const WB = (function () {
       if (i.gate && i.gate[f] !== undefined && i.gate[f] !== null) s.gate[f] = String(i.gate[f]);
     });
     CONTROLS.forEach(function (c) { s.gate.controls[c.id] = !!(i.gate && i.gate.controls && i.gate.controls[c.id] === true); });
+    var a = i.atlas || {}, A = s.atlas, k;
+    A.pitch = typeof a.pitch === 'string' ? a.pitch : '';
+    A.signal = oneOf(a.signal, ENUMS.signal);
+    for (k = 0; k < STEP_SLOTS; k++) {
+      var st = a.steps && a.steps[k];
+      if (!st) continue;
+      A.steps[k].name = typeof st.name === 'string' ? st.name : '';
+      A.steps[k].kind = oneOf(st.kind, ENUMS.kind);
+      A.steps[k].actor = oneOf(st.actor, ENUMS.actor);
+    }
+    var m = a.market || {};
+    ['data', 'latency', 'team', 'pick', 'reason'].forEach(function (f) { A.market[f] = oneOf(m[f], ENUMS[f]); });
+    ['data', 'exit', 'pricing'].forEach(function (f) { A.market.diligence[f] = !!(m.diligence && m.diligence[f] === true); });
+    SPECIMENS.forEach(function (id) { A.garden[id] = oneOf(a.garden && a.garden[id], ENUMS.response); });
     s.synthetic = data.synthetic_inputs === true;
     return s;
   }
 
   var BRIEF_CSS = 'body{font:16px/1.55 Georgia,serif;color:#1c1b19;max-width:820px;margin:32px auto;padding:0 20px}h1{font-size:2rem;margin:0 0 4px}h2{font-size:1.2rem;margin:30px 0 6px;border-top:1px solid #d9d4c8;padding-top:16px}table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif}th,td{border-bottom:1px solid #d9d4c8;padding:7px 8px;text-align:left;vertical-align:top}th.n,td.n{text-align:right}.meta{color:#605d56;font:14px system-ui,sans-serif}.none{color:#8a867c;font-style:italic}.box{border:1px solid #1c1b19;padding:12px 16px;margin:14px 0}.syn{background:#fbefd2;border:1px solid #c9a24b;padding:10px 14px;font:14px system-ui,sans-serif;margin:14px 0}ul{padding-left:20px}.small{font:13px/1.45 system-ui,sans-serif;color:#605d56}';
 
-  function buildBrief(s, now) {
+  function buildBrief(s, now, extra) {
     var r = evaluate(s);
-    var d = r.decision;
+    var d = (extra && extra.verdict) || r.decision;
     var h = [];
     h.push('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI decision brief</title><style>' + BRIEF_CSS + '</style></head><body>');
     h.push('<h1>AI decision brief</h1>');
@@ -596,6 +750,7 @@ const WB = (function () {
     h.push('<li>Evaluation: ' + esc(r.gate.evaluation.message) + (r.gate.evaluation.ok ? '' : ' Not met.') + '</li>');
     h.push('<li>Business owner: ' + (txt(s.gate.businessOwner) ? esc(txt(s.gate.businessOwner)) : '<span class="none">Not named</span>') + '</li>');
     h.push('<li>Operating owner: ' + (txt(s.gate.operatingOwner) ? esc(txt(s.gate.operatingOwner)) : '<span class="none">Not named</span>') + '</li>');
+    h.push('<li>Escalation path: ' + para(s.gate.escalation) + '</li>');
     h.push('<li>Stop condition: ' + para(s.gate.stopCondition) + '</li>');
     CONTROLS.forEach(function (c) { h.push('<li>' + (s.gate.controls[c.id] === true ? 'In place' : 'Not in place') + ': ' + esc(c.label) + '</li>'); });
     h.push('</ul>');
@@ -604,148 +759,1557 @@ const WB = (function () {
     if (d.gaps && d.gaps.length) {
       h.push('<h2>Next evidence to collect</h2><ul>' + d.gaps.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>');
     }
+    if (extra && extra.html) h.push(extra.html);
     h.push('<h2>Scope and limits</h2><p class="small">Every figure above is an entry made by the person using the Workbench. It is an estimate unless marked as measured. The tool does not invent vendor prices, verify performance claims, conduct a security review, certify compliance, test source code or authorize deployment. Review privacy, security, legal and operational requirements with the owners responsible for them.</p>');
     h.push('</body></html>');
     return h.join('\n');
   }
 
   return {
-    ROUTES: ROUTES, PROPOSED: PROPOSED, CONTROLS: CONTROLS, SCHEMA: SCHEMA, VERSION: VERSION,
+    ROUTES: ROUTES, PROPOSED: PROPOSED, CONTROLS: CONTROLS, ENUMS: ENUMS, STEP_SLOTS: STEP_SLOTS, SPECIMENS: SPECIMENS, HORIZON_MONTHS: HORIZON_MONTHS, para: para, txt: txt, points: points, SCHEMA: SCHEMA, VERSION: VERSION,
     emptyState: emptyState, exampleState: exampleState, num: num, pct: pct, money: money,
-    baseline: baseline, evaluate: evaluate, esc: esc, buildBrief: buildBrief, buildRecord: buildRecord,
+    baseline: baseline, evaluate: evaluate, stressTests: stressTests, esc: esc, buildBrief: buildBrief, buildRecord: buildRecord,
     parseRecord: parseRecord, statusLabel: statusLabel, dateStamp: dateStamp
   };
 })();
 /* CORE:END */
 
+/* ATLAS:BEGIN */
+const ATLAS = (function (WB) {
+  'use strict';
+  var money = WB.money, esc = WB.esc, txt = WB.txt;
+
+  var ROOMS = [
+    { id: 'signal', no: 1, short: 'Signal', name: 'The Signal Room', mao: '', goal: 'Find the real problem under the pitch.' },
+    { id: 'floor', no: 2, short: 'Floor', name: 'The Workflow Floor', mao: 'Action and Orchestration', goal: 'Decide where a model acts, where software acts, and where a person stays responsible.' },
+    { id: 'market', no: 3, short: 'Market', name: 'The Model Market', mao: 'Model', goal: 'Compare build, buy and redesign against your own constraints.' },
+    { id: 'garden', no: 4, short: 'Garden', name: 'The Failure Garden', mao: '', goal: 'Meet the failures before launch does.' },
+    { id: 'gate', no: 5, short: 'Gate', name: 'The Launch Gate', mao: '', goal: 'Set the evidence that would earn a release.' },
+    { id: 'control', no: 6, short: 'Control', name: 'The Control Room', mao: '', goal: 'Leave with a brief, a risk register, a prototype plan and a 30 day sequence.' }
+  ];
+
+  var SPECIMENS = {
+    edge: { name: 'The Thornling', what: 'An input that looks nothing like the ones you tested' },
+    bad: { name: 'The Confident Fog', what: 'A fluent answer that is wrong' },
+    privacy: { name: 'The Leakroot', what: 'Sensitive data reaching a place nobody approved' },
+    lockin: { name: 'The Tether', what: 'Dependence on one provider that you cannot leave' },
+    cost: { name: 'The Weed Patch', what: 'Operating costs the estimate left out' },
+    drift: { name: 'The Moth Swarm', what: 'Quality that decays after launch without anyone noticing' }
+  };
+  var RESPONSE_LABEL = { '': 'Not examined', ignore: 'Accepted without a fix', test: 'Becomes a test', control: 'Gets a control', redesign: 'Designed out' };
+
+  function t(v) { return typeof v === 'string' ? v.trim() : ''; }
+  function short(v, n) { var x = t(v).replace(/\s+/g, ' '); return x.length > n ? x.slice(0, n - 1).trim() + '...' : x; }
+  function routeLabel(id) { var r = WB.ROUTES.filter(function (x) { return x.id === id; })[0]; return r ? r.label : ''; }
+  function routeOf(r, id) { return r.routes.filter(function (x) { return x.id === id; })[0]; }
+  function routeShort(id) { return { build: 'the build route', buy: 'the buy route', redesign: 'the redesign route' }[id] || 'the route'; }
+  function lowerFirst(x) { return x.charAt(0).toLowerCase() + x.slice(1); }
+
+  function stepInfo(s) {
+    var list = [];
+    s.atlas.steps.forEach(function (st, i) {
+      if (t(st.name)) list.push({ i: i, n: i + 1, name: short(st.name, 60), kind: st.kind, actor: st.actor });
+    });
+    return list;
+  }
+
+  function severity(s, id) {
+    var A = s.atlas, m = A.market, d = m.diligence;
+    if (id === 'bad') return 'high';
+    if (id === 'privacy') return m.data === 'public' ? 'low' : (m.data === 'internal' ? 'medium' : (m.data ? 'high' : 'medium'));
+    if (id === 'lockin') return d.exit ? 'low' : (m.reason === 'fast' ? 'high' : 'medium');
+    if (id === 'cost') return d.pricing ? 'low' : 'medium';
+    return 'medium';
+  }
+
+  // Everything the world notices about the entries. Each ripple is one consequence.
+  function ripples(s) {
+    var out = [], A = s.atlas, m = A.market, d = m.diligence, g = s.gate;
+    var r = WB.evaluate(s), base = r.baseline, steps = stepInfo(s);
+    function add(o) { out.push({ id: o.id, room: o.room, tone: o.tone, title: o.title, text: o.text, stations: o.stations || [], block: !!o.block, gap: o.gap || '' }); }
+
+    // The Signal Room
+    var hasProblem = t(s.workflow.user) && t(s.workflow.task) && t(s.workflow.outcome);
+    if (t(A.pitch) && !hasProblem) add({ id: 'pitch_loud', room: 'signal', tone: 'warn', title: 'The pitch is still louder than the problem', stations: ['pitch', 'problem'], text: 'You wrote down the AI idea before the problem. Name who does the work, what the task is, and which business result has to move. Until you do, the pitch stays up there, bigger than anything under it.' });
+    if (hasProblem) add({ id: 'problem_found', room: 'signal', tone: 'good', title: 'The problem is out in the open', stations: ['pitch', 'problem'], text: 'The work is ' + lowerFirst(short(s.workflow.task, 90)) + '. The result the business already measures is ' + lowerFirst(short(s.workflow.outcome, 110)) + '. Any idea, AI or not, can now be tested against that.' });
+    if (A.signal === 'anecdote') add({ id: 'signal_story', room: 'signal', tone: 'warn', title: 'The signal is a story', stations: ['signal', 'counter'], text: 'Someone said it in a meeting. That is a reason to look, not a reason to build.' + (base.complete ? ' The labor baseline of ' + money(base.monthly) + ' a month rests on it, and so does every saving the world computes from here.' : ' Every saving the world computes from here will inherit this weakness.') });
+    else if (A.signal === 'observed') add({ id: 'signal_seen', room: 'signal', tone: 'info', title: 'Someone watched the work', stations: ['signal', 'counter'], text: 'Better than a story. Count it next, so the baseline comes from a count and not from a guess.' });
+    else if (A.signal === 'measured') add({ id: 'signal_counted', room: 'signal', tone: 'good', title: 'The signal is counted', stations: ['signal', 'counter'], text: 'You have a measurement behind the problem. The baseline can carry weight.' });
+    else add({ id: 'signal_ungraded', room: 'signal', tone: 'warn', block: true, title: 'The signal has no grade', stations: ['signal'], gap: 'Say how you know the problem is real: a story, an observation or a count.', text: 'Say how you know the problem is real: someone told you, someone watched it, or someone counted it.' });
+    if (base.complete) add({ id: 'baseline_known', room: 'signal', tone: 'info', title: 'Today this work costs ' + money(base.monthly) + ' a month', stations: ['counter'], text: 'That is ' + money(base.yearly) + ' over twelve months in labor, from your three numbers. Every route in the Market is held against it.' });
+    else add({ id: 'baseline_blank', room: 'signal', tone: 'warn', title: 'The baseline is blank', stations: ['counter'], text: 'Enter tasks per month, minutes per task and the loaded hourly cost. Nothing in the Market can be compared with today until you do.' });
+
+    // The Workflow Floor
+    var assigned = steps.filter(function (x) { return x.actor && x.kind; });
+    var modelSteps = assigned.filter(function (x) { return x.actor === 'model'; });
+    var humanSteps = assigned.filter(function (x) { return x.actor === 'human'; });
+    if (steps.length < 2) add({ id: 'belt_empty', room: 'floor', tone: 'warn', block: true, title: 'The belt is nearly empty', stations: ['belt', 'board'], gap: 'Name at least two steps of the workflow.', text: 'Name at least two steps. Hand offs are where AI systems fail, and you cannot see a hand off in a single step.' });
+    steps.forEach(function (x) {
+      var q = '"' + x.name + '"';
+      if (!x.actor || !x.kind) {
+        add({ id: 'step_open_' + x.n, room: 'floor', tone: 'warn', block: true, title: 'Step ' + x.n + ' has no owner', stations: ['belt', 'board'], gap: 'Say what kind of step ' + x.n + ' is and who performs it.', text: q + ' is on the belt, but it is missing its type or its owner. A step nobody owns is where the failure will land.' });
+      } else if (x.kind === 'rule' && x.actor === 'model') {
+        add({ id: 'step_rule_' + x.n, room: 'floor', tone: 'warn', title: 'Step ' + x.n + ': a rule would do', stations: ['board'], text: q + ' turns the same input into the same output. Software does that exactly and almost for free. A model adds cost and variation here.' });
+      } else if (x.kind === 'judgment' && x.actor === 'software') {
+        add({ id: 'step_judg_' + x.n, room: 'floor', tone: 'warn', title: 'Step ' + x.n + ': software will meet an input it cannot read', stations: ['board'], text: q + ' depends on interpreting messy input. Plain software fails on the first odd case. Give it to a model with review, or to a person.' });
+      } else if (x.kind === 'external' && x.actor === 'model') {
+        add({ id: 'step_ext_model_' + x.n, room: 'floor', tone: 'bad', block: true, title: 'Step ' + x.n + ': nobody is checking the action', stations: ['board'], gap: 'Put a person or an approval step in front of step ' + x.n + ', or take the action away from the model.', text: q + ' changes something outside the system, and you gave it to a model alone. A confident wrong answer becomes a real event. Put a person or an approval step in front of it.' });
+      } else if (x.kind === 'external' && x.actor === 'software' && modelSteps.length) {
+        add({ id: 'step_ext_soft_' + x.n, room: 'floor', tone: 'info', title: 'Step ' + x.n + ': software acts', stations: ['board'], text: q + ' is done by software. That is fine if what feeds it is checked. Make sure no model output reaches it without a person or a rule in between.' });
+      } else if (x.kind === 'external' && x.actor === 'human') {
+        add({ id: 'step_ext_human_' + x.n, room: 'floor', tone: 'good', title: 'Step ' + x.n + ': a person owns the action', stations: ['board'], text: q + ' changes something outside the system and a person does it. That is where responsibility should sit.' });
+      }
+    });
+    if (assigned.length >= 2 && !humanSteps.length) add({ id: 'no_human', room: 'floor', tone: 'bad', block: true, title: 'No person appears anywhere', stations: ['board'], gap: 'Give at least one step to a person, ideally where a mistake costs the most.', text: 'Every step belongs to a model or to software. When the output is wrong, nobody is responsible for noticing. Add a person at the step where a mistake costs the most.' });
+    if (assigned.length >= 2 && !modelSteps.length) add({ id: 'no_model', room: 'floor', tone: 'info', title: 'No step uses a model', stations: ['board'], text: 'You have described a better workflow, not an AI system. That may be the answer. The Redesign stall in the Market exists for this.' });
+    if (!t(s.mao.action)) add({ id: 'action_unwritten', room: 'floor', tone: 'warn', title: 'The action boundary is unwritten', stations: ['mao'], text: 'Write what the system may do with its output. This is where a confident answer becomes a real consequence.' });
+    if (g.controls.limits === true && !t(s.mao.action)) add({ id: 'limits_empty', room: 'floor', tone: 'bad', block: true, title: 'The limits control has nothing to limit', stations: ['mao', 'rollback'], gap: 'Write the Action map, or take back the claim that the system is limited to it.', text: 'You marked that the system can only take the actions in the Action map, and the Action map is empty. A limit nobody wrote down is not a limit.' });
+
+    // The Model Market
+    var diligenceCount = (d.data ? 1 : 0) + (d.exit ? 1 : 0) + (d.pricing ? 1 : 0);
+    var sensitive = m.data === 'customer' || m.data === 'regulated';
+    if (sensitive) add({ id: 'data_bar', room: 'market', tone: 'info', title: 'Your data raises the bar', stations: ['notice'], text: 'With ' + m.data + ' data, every route has to answer where the data goes, how long it is kept, and who can see it. The Garden will ask.' });
+    if (!m.pick) add({ id: 'no_pick', room: 'market', tone: 'warn', block: true, title: 'No route chosen', stations: ['ledger'], gap: 'Choose a route in the Market and say why.', text: 'Choose a route and say why. The brief needs a position you can defend to someone who was not in the room.' });
+    else {
+      var pr = routeOf(r, m.pick);
+      var lead = r.decision.routeId;
+      if (pr && pr.status === 'not_qualified') add({ id: 'pick_fails', room: 'market', tone: 'bad', title: 'Your pick does not clear your own bar', stations: ['ledger', 'stall_' + m.pick], text: pr.label + ' misses the line you set. ' + pr.gaps.join(' ') });
+      else if (lead && lead !== m.pick) add({ id: 'pick_differs', room: 'market', tone: 'info', title: 'The numbers lead somewhere else', stations: ['ledger'], text: routeLabel(lead) + ' has the lowest first year cost among the routes that clear your bar. You picked ' + routeShort(m.pick) + '. That can be right. Say why, because the brief shows both.' });
+      else if (lead && lead === m.pick) add({ id: 'pick_agrees', room: 'market', tone: 'good', title: 'Your pick and the numbers agree', stations: ['ledger'], text: routeLabel(m.pick) + ' leads on first year cost among the routes that clear your bar. The evidence still has to earn it.' });
+      if (r.decision.code === 'pilot_candidate' && pr && pr.status !== 'pilot_candidate') add({ id: 'pick_not_ready', room: 'market', tone: 'bad', block: true, title: 'Your chosen route has not passed the gate', stations: ['ledger'], gap: routeLabel(m.pick) + ' has not passed the evidence gate: ' + lowerFirst(pr.gaps.join(' ')), text: 'Another route would pass, but the one you chose has not. ' + pr.gaps.join(' ') });
+      if (m.pick === 'build' && m.team === 'none') add({ id: 'build_no_team', room: 'market', tone: 'warn', title: 'You picked build with no team to run it', stations: ['ledger', 'notice'], text: 'Setup is one cost. Owning, monitoring and updating the system is another, and it falls on a team you said you do not have. Check whether the monthly estimate includes it.' });
+      if (m.pick !== 'redesign' && !d.exit) add({ id: 'exit_unchecked', room: 'market', tone: 'warn', title: 'The exit is unchecked', stations: ['ledger'], text: 'You have not confirmed that you can export your data, your prompts and your evaluation set, and move to another provider. That is how a good choice becomes a trap.' });
+      if (m.pick !== 'redesign' && !d.pricing) add({ id: 'pricing_unchecked', room: 'market', tone: 'warn', title: 'The pricing is unchecked', stations: ['ledger'], text: 'You do not yet know how usage is priced, or what the bill does if volume doubles.' });
+      if (m.pick !== 'redesign' && sensitive && !d.data) add({ id: 'data_unchecked', room: 'market', tone: 'bad', block: true, title: 'Customer data may leave your boundary unchecked', stations: ['ledger'], gap: 'Confirm where the data goes, how long it is kept and who can see it.', text: 'You handle ' + m.data + ' data and have not checked where it goes, how long it is kept, or who can see it. Until you have, that is the first thing a reviewer will ask and you cannot answer.' });
+      if (m.pick === 'redesign') add({ id: 'redesign_note', room: 'market', tone: 'info', title: 'Changing the work needs no model', stations: ['ledger', 'stall_redesign'], text: 'It is the easiest option to reverse. If it wins, this stops being an AI project and becomes a process project. Make sure the business owner accepts that.' });
+    }
+    if (m.reason === 'fast') add({ id: 'reason_fast', room: 'market', tone: 'warn', title: 'You chose for speed', stations: ['ledger'], text: 'The demo looked quick. Speed to a demo says little about what it costs to operate every day. Something in the Failure Garden has changed because of this.' });
+    else if (m.reason === 'cheap') add({ id: 'reason_cheap', room: 'market', tone: 'info', title: 'You chose on price', stations: ['ledger'], text: 'Sticker price leaves out review time, evaluation and monitoring. The Garden has a patch of weeds for this.' });
+    else if (m.reason === 'fit') add({ id: 'reason_fit', room: 'market', tone: diligenceCount >= 2 ? 'good' : 'warn', title: diligenceCount >= 2 ? 'You say it fits, and the checks back you up' : 'You say it fits, and the checks are thin', stations: ['ledger'], text: diligenceCount >= 2 ? 'You ticked ' + diligenceCount + ' of 3 checks. Fit means you tested the choice against your constraints, and you did.' : 'Fit means you tested the choice against your constraints. Tick only the checks you actually completed, and complete the rest.' });
+
+    // The Failure Garden
+    var gardenNames = { edge: 'edge cases', bad: 'wrong but plausible outputs', privacy: 'privacy probes', lockin: 'a switching test', cost: 'volume and cost cases', drift: 'repeat runs after every change' };
+    var promise = { bad: ['review'], privacy: ['logging', 'limits'], drift: ['logging'] };
+    var controlText = { edge: 'low confidence cases go to a person', bad: 'a person reviews output before anything happens', privacy: 'logging and a hard limit on what the system can touch', lockin: 'a second route you can switch to', cost: 'a spend limit with an alert', drift: 'an alert on quality with a named owner' };
+    var scen = {
+      edge: 'A ' + lowerFirst(short(s.workflow.task, 60) || 'task') + ' arrives that looks nothing like the ones you tested: context missing, two requests in one, or a language you did not plan for.',
+      bad: 'The model returns a fluent answer that is wrong. A person approves it because it reads well.',
+      privacy: m.data === 'public' ? 'Your data is public, so the exposure is small. Check what gets logged anyway.' : 'A prompt, a log or a vendor retention window carries ' + (m.data || 'sensitive') + ' data somewhere nobody approved.',
+      lockin: d.exit ? 'You checked the exit. The vine is thin.' : (m.reason === 'fast' ? 'You chose for speed and never checked the exit. The vine is already around the post, and it is thick.' : 'You cannot yet say how you would leave. The vine is already around the post.'),
+      cost: d.pricing ? 'You know how usage is priced. The weeds are short.' : (m.reason === 'cheap' ? 'You chose on price, and the estimate leaves out review time, evaluation upkeep, monitoring and volume growth. The weeds are taller than the estimate.' : 'The monthly estimate leaves out review time, evaluation upkeep, monitoring and volume growth.'),
+      drift: 'The model, the prompt or the inputs change after launch. Quality slides and no one is looking.'
+    };
+    WB.SPECIMENS.forEach(function (id) {
+      var resp = A.garden[id], sev = severity(s, id), nm = SPECIMENS[id].name, high = sev === 'high';
+      var st = ['spec_' + id];
+      if (resp === '') add({ id: 'g_' + id, room: 'garden', tone: 'warn', block: high, title: nm + ' has not been met', stations: st, gap: 'Walk up to ' + nm + ' in the Failure Garden and decide what you will do about it.', text: scen[id] });
+      else if (resp === 'ignore') add({ id: 'g_' + id, room: 'garden', tone: 'bad', block: high, title: 'You walked past ' + nm, stations: st, gap: 'Answer ' + nm + ' with a test, a control or a redesign.', text: 'You accepted this risk with no fix and no owner. That can be a real decision. It goes into the register as accepted.' });
+      else if (resp === 'test') add({ id: 'g_' + id, room: 'garden', tone: 'good', title: nm + ' becomes a test', stations: st, text: 'Its cases join the evaluation set, so the Launch Gate now asks for ' + gardenNames[id] + '.' });
+      else if (resp === 'control') add({ id: 'g_' + id, room: 'garden', tone: 'good', title: nm + ' gets a control', stations: st, text: 'The plan is ' + controlText[id] + '.' + (promise[id] ? ' The Launch Gate will hold you to it.' : '') });
+      else if (resp === 'redesign') add({ id: 'g_' + id, room: 'garden', tone: 'good', title: nm + ' is designed out', stations: st, text: 'You narrowed what the system touches so this risk mostly cannot occur. Write down what you removed.' });
+      if (promise[id] && resp === 'control') {
+        var miss = promise[id].filter(function (c) { return g.controls[c] !== true; });
+        if (miss.length) add({ id: 'promise_' + id, room: 'gate', tone: 'bad', block: true, title: nm + ' was promised a control the gate does not have', stations: ['rollback', 'spec_' + id], gap: 'Put the ' + miss.join(' and ') + ' control in place, or change your answer to ' + nm + '.', text: 'In the Garden you answered ' + nm + ' with a control. The Gate says the ' + miss.join(' and ') + ' control is not in place. One of the two is wrong.' });
+      }
+    });
+    var tested = WB.SPECIMENS.filter(function (id) { return A.garden[id] === 'test'; }).map(function (id) { return gardenNames[id]; });
+    var skipped = WB.SPECIMENS.filter(function (id) { return (A.garden[id] === '' || A.garden[id] === 'ignore') && severity(s, id) !== 'low'; }).map(function (id) { return gardenNames[id]; });
+    if (tested.length) add({ id: 'eval_scope', room: 'gate', tone: 'info', title: 'The Garden added to your evaluation set', stations: ['evidence'], text: 'Your evaluation set should include ' + tested.join(', ') + '.' + (skipped.length ? ' It has nothing for ' + skipped.join(', ') + ', because you walked past them.' : '') });
+    else if (skipped.length) add({ id: 'eval_scope_gap', room: 'gate', tone: 'warn', title: 'Nothing from the Garden reached the evaluation set', stations: ['evidence'], text: 'You have no tests planned for ' + skipped.join(', ') + '. An evaluation set made only of easy cases proves very little.' });
+
+    // The Launch Gate
+    if (!g.escalation || !t(g.escalation)) add({ id: 'no_escalation', room: 'gate', tone: 'warn', title: 'No one to call', stations: ['escalation'], text: 'Write who a person escalates to when the system is wrong or unsure, and how fast. An escalation path nobody named is a hope.' });
+    if (!t(g.stopCondition)) add({ id: 'no_stop', room: 'gate', tone: 'warn', title: 'There is no way back written', stations: ['rollback'], text: 'Write the measured result that ends the pilot, and who acts on it.' });
+    return out;
+  }
+
+  function blockers(s) {
+    return ripples(s).filter(function (x) { return x.block; });
+  }
+
+  // The world's verdict. The core gate decides the economics and the evidence. The world adds what the walk found.
+  function verdict(s) {
+    var r = WB.evaluate(s), core = r.decision, bl = blockers(s);
+    var focus = s.atlas.market.pick || core.routeId || null;
+    var v = { code: core.code, title: core.title, detail: core.detail, gaps: core.gaps.slice(), routeId: core.routeId, focusId: focus, blockers: bl.map(function (x) { return x.gap || x.title; }) };
+    if (bl.length) {
+      var extra = bl.map(function (x) { return x.gap || x.title; });
+      if (core.code === 'pilot_candidate') {
+        v.code = 'evidence_required'; v.title = 'Evidence required';
+        v.detail = 'The numbers and the evidence gate would make ' + routeShort(core.routeId) + ' a pilot candidate, but the walk through the Atlas found ' + (bl.length === 1 ? 'one unresolved issue' : bl.length + ' unresolved issues') + '. The gate stays closed until they are resolved.';
+        v.gaps = extra;
+      } else {
+        v.gaps = core.gaps.concat(extra.filter(function (x) { return core.gaps.indexOf(x) === -1; }));
+      }
+    }
+    return v;
+  }
+
+  function gateSockets(s) {
+    var r = WB.evaluate(s), v = verdict(s), g = r.gate, focus = v.focusId, fr = focus ? routeOf(r, focus) : null;
+    var socks = [];
+    socks.push({ id: 'bar', label: 'The bar and the budget', ok: g.threshold !== null && g.budget !== null && !!fr && fr.status !== 'not_qualified' && fr.status !== 'incomplete',
+      missing: g.threshold === null || g.budget === null ? 'Set the quality threshold and the setup budget.' : (!fr ? 'Choose a route in the Market.' : (fr.status === 'not_qualified' || fr.status === 'incomplete' ? fr.gaps.join(' ') : '')) });
+    socks.push({ id: 'eval', label: 'The evaluation set', ok: g.evaluation.ok && g.evaluation.requirementWritten,
+      missing: [g.evaluation.ok ? '' : g.evaluation.message, g.evaluation.requirementWritten ? '' : 'Write the evaluation requirement.'].filter(Boolean).join(' ') });
+    socks.push({ id: 'measured', label: 'A measured result', ok: !!fr && fr.measured === true && g.evaluation.ok,
+      missing: !fr ? 'Choose a route first.' : 'The success figure for ' + routeShort(focus) + ' is an estimate. Replace it with a result measured on the completed evaluation cases.' });
+    socks.push({ id: 'owners', label: 'Two named owners', ok: g.owners.ok, missing: 'Name the ' + g.owners.missing.join(' and ') + '.' });
+    socks.push({ id: 'escalation', label: 'An escalation path', ok: g.escalation.ok, missing: 'Write who a person calls when the system is wrong or unsure.' });
+    socks.push({ id: 'stop', label: 'A way back', ok: g.stop.ok, missing: 'Write the measured result that ends the pilot, and who acts on it.' });
+    socks.push({ id: 'controls', label: 'Four controls', ok: g.controls.ok, missing: 'Put these in place: ' + g.controls.missing.join('; ') + '.' });
+    var bl = blockers(s);
+    socks.push({ id: 'world', label: 'What the walk found', ok: bl.length === 0, missing: bl.map(function (x) { return x.gap || x.title; }).join(' ') });
+    socks.forEach(function (x) { if (x.ok) x.missing = ''; });
+    return { sockets: socks, open: socks.every(function (x) { return x.ok; }) && v.code === 'pilot_candidate' };
+  }
+
+  // How far each room is from lit. This counts planning entries, not evidence.
+  function progress(s) {
+    var A = s.atlas, g = s.gate, base = WB.baseline(s), r = WB.evaluate(s);
+    var steps = stepInfo(s), assigned = steps.filter(function (x) { return x.actor && x.kind; });
+    function cnt(list) { return { done: list.filter(Boolean).length, total: list.length }; }
+    var routesDone = WB.PROPOSED.map(function (id) { var x = routeOf(r, id); return x.monthly !== null && x.setup !== null && x.success !== null; });
+    var m = A.market;
+    var p = {
+      signal: cnt([!!t(A.pitch), !!t(s.workflow.user), !!t(s.workflow.task), !!t(s.workflow.outcome), !!A.signal, base.complete]),
+      floor: cnt([!!t(s.workflow.process), assigned.length >= 2 && assigned.length === steps.length, !!t(s.mao.model), !!t(s.mao.action), !!t(s.mao.orchestration)]),
+      market: cnt([!!(m.data && m.latency && m.team), routesDone[0], routesDone[1], routesDone[2], !!(m.pick && m.reason)]),
+      garden: cnt(WB.SPECIMENS.map(function (id) { return !!A.garden[id]; })),
+      gate: cnt([r.gate.threshold !== null && r.gate.budget !== null, r.gate.evaluation.requirementWritten && r.gate.evaluation.required > 0, r.gate.owners.ok, r.gate.escalation.ok, r.gate.stop.ok, r.gate.controls.ok])
+    };
+    var rest = ['signal', 'floor', 'market', 'garden', 'gate'].every(function (k) { return p[k].done === p[k].total; });
+    p.control = { done: rest ? 1 : 0, total: 1 };
+    return p;
+  }
+
+  function nextOwner(s, which) {
+    var v = which === 'business' ? txt(s.gate.businessOwner) : txt(s.gate.operatingOwner);
+    return v || (which === 'business' ? 'the business owner' : 'the operating owner');
+  }
+
+  var NEXT = {
+    edge: { ignore: 'None. Accepted.', test: 'Add edge cases to the evaluation set.', control: 'Send low confidence cases to a person.', redesign: 'Narrow the scope so this input never reaches the model.', '': 'Decide how to meet it.' },
+    bad: { ignore: 'None. Accepted.', test: 'Add wrong but plausible outputs to the evaluation set.', control: 'Require review before anything happens, and show the reviewer what the answer relied on.', redesign: 'Remove the action this output could trigger.', '': 'Decide how to meet it.' },
+    privacy: { ignore: 'None. Accepted.', test: 'Add privacy probes to the evaluation set.', control: 'Log what leaves, limit what the system can touch, and confirm retention.', redesign: 'Keep the sensitive fields out of the model path.', '': 'Decide how to meet it.' },
+    lockin: { ignore: 'None. Accepted.', test: 'Write the exit plan, export your data, prompts and evaluation set, and try switching once.', control: 'Keep a second route ready to switch to.', redesign: 'Choose the route that avoids dependence.', '': 'Decide how to meet it.' },
+    cost: { ignore: 'None. Accepted.', test: 'Run the numbers again at lower volume and at twice the review time.', control: 'Set a monthly spend limit with an alert.', redesign: 'Reduce what the model handles.', '': 'Decide how to meet it.' },
+    drift: { ignore: 'None. Accepted.', test: 'Run the evaluation set after every change and every month.', control: 'Alert on quality with a named owner.', redesign: 'Freeze the inputs the system accepts.', '': 'Decide how to meet it.' }
+  };
+
+  function risks(s) {
+    var A = s.atlas, rows = [], owner = txt(s.gate.operatingOwner) || 'Unassigned';
+    WB.SPECIMENS.forEach(function (id) {
+      var resp = A.garden[id], sp = SPECIMENS[id];
+      var status = resp === '' ? 'Not examined' : (resp === 'ignore' ? 'Accepted without a fix' : 'Fix planned');
+      rows.push({ id: 'R-' + id, risk: sp.what, name: sp.name, severity: severity(s, id), response: RESPONSE_LABEL[resp], status: status,
+        owner: resp === 'ignore' || resp === '' ? 'Unassigned' : owner, next: NEXT[id][resp], source: 'The Failure Garden' });
+    });
+    stepInfo(s).forEach(function (x) {
+      if (x.kind === 'external' && x.actor === 'model') rows.push({ id: 'R-step-' + x.n, risk: 'A model changes something outside the system alone: ' + x.name, name: 'Unchecked action', severity: 'high', response: 'Open', status: 'Open', owner: 'Unassigned', next: 'Put a person or an approval step in front of it.', source: 'The Workflow Floor' });
+    });
+    return rows;
+  }
+
+  function csvCell(v) {
+    var x = String(v === null || v === undefined ? '' : v).replace(/\r?\n/g, ' ');
+    if (/^[=+\-@\t]/.test(x)) x = "'" + x;
+    return '"' + x.replace(/"/g, '""') + '"';
+  }
+  function riskCSV(s) {
+    var head = ['ID', 'Risk', 'Severity', 'Status', 'Planned response', 'Owner', 'Next step', 'Where it was found'];
+    var lines = [head.map(csvCell).join(',')];
+    risks(s).forEach(function (x) { lines.push([x.id, x.risk, x.severity, x.status, x.response, x.owner, x.next, x.source].map(csvCell).join(',')); });
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function focusRoute(s) { var v = verdict(s); return v.focusId; }
+
+  function prototype(s) {
+    var A = s.atlas, g = s.gate, r = WB.evaluate(s), v = verdict(s), steps = stepInfo(s);
+    var fid = v.focusId, fr = fid ? routeOf(r, fid) : null;
+    var modelSteps = steps.filter(function (x) { return x.actor === 'model'; });
+    var rest = steps.filter(function (x) { return x.actor && x.actor !== 'model'; });
+    var secs = [];
+    secs.push({ h: 'What this prototype is', items: [fid ? 'A bounded test of ' + routeShort(fid) + ' on one workflow: ' + lowerFirst(short(s.workflow.task, 120) || 'the task you named') + '.' : 'No route is chosen yet, so there is nothing to prototype. Choose a route in the Model Market first.', 'It is a test of the decision, not a first release.'] });
+    secs.push({ h: 'In scope', items: modelSteps.length ? modelSteps.map(function (x) { return 'Step ' + x.n + ': ' + x.name; }).concat(t(s.mao.action) ? ['Allowed actions: ' + short(s.mao.action, 220)] : ['Allowed actions: not written yet.']) : ['No step is assigned to a model yet.'] });
+    secs.push({ h: 'Out of scope', items: (rest.length ? rest.map(function (x) { return 'Step ' + x.n + ' stays with ' + (x.actor === 'human' ? 'a person' : 'software') + ': ' + x.name; }) : []).concat(['Anything not listed in the Action map.', 'Any step that changes something outside the system without a person approving it.']) });
+    var th = r.gate.threshold, req = r.gate.evaluation.required;
+    var scope = WB.SPECIMENS.filter(function (id) { return A.garden[id] === 'test'; }).map(function (id) { return SPECIMENS[id].what.toLowerCase(); });
+    secs.push({ h: 'How it is judged', items: [
+      th === null ? 'Set the quality threshold.' : 'Success at or above ' + WB.points(th) + '%, measured on completed evaluation cases, not estimated.',
+      req ? 'An evaluation set of ' + req + ' cases, ' + r.gate.evaluation.completed + ' complete today.' : 'Set how many evaluation cases are required.',
+      t(g.evalRequirement) ? 'The set must contain: ' + short(g.evalRequirement, 260) : 'Write what the set must contain.'
+    ].concat(scope.length ? ['The Garden asked for cases on: ' + scope.join('; ') + '.'] : []) });
+    secs.push({ h: 'Controls that ship with it', items: WB.CONTROLS.map(function (c) { return (g.controls[c.id] === true ? 'In place: ' : 'Not in place: ') + c.label + '.'; }) });
+    secs.push({ h: 'Stop condition', items: [t(g.stopCondition) ? g.stopCondition.trim() : 'Not written yet. Write it before anything runs.', t(g.escalation) ? 'Escalation: ' + short(g.escalation, 240) : 'Escalation path: not written yet.'] });
+    var how = { build: ['Wire a minimal version against a hosted model, with the controls above in place from day one.', 'Run it in review only mode on the evaluation set before it sees live work.', 'Log every input, output and action so the pilot can be reconstructed.'],
+      buy: ['Run the vendor trial against your evaluation set, not the vendor demo set.', 'Get the answers on data handling, export and pricing in writing before the trial starts.', 'Keep the current process running beside it so there is a way back.'],
+      redesign: ['Change the workflow with no model in it and measure the same outcome.', 'Use the same baseline and the same twelve month horizon as the other routes.', 'If it holds, you have your answer without any AI cost.'] };
+    secs.push({ h: 'First build steps', items: fid ? how[fid] : ['Choose a route first.'] });
+    secs.push({ h: 'What it will not tell you', items: ['It will not approve production deployment.', 'It will not validate a vendor claim beyond what your own evaluation set measures.', 'It does not replace a security, privacy or legal review by the people responsible for them.'] });
+    return secs;
+  }
+
+  function thirty(s) {
+    var v = verdict(s), r = WB.evaluate(s), gaps = v.gaps.slice(0, 3);
+    var bo = nextOwner(s, 'business'), oo = nextOwner(s, 'operating');
+    var fr = v.focusId ? routeShort(v.focusId) : 'the route you choose';
+    var gapText = gaps.length ? gaps.map(function (x) { return lowerFirst(x.replace(/\.$/, '')); }).join('; ') : 'close the open items in the register';
+    var weeks;
+    if (v.code === 'pilot_candidate') weeks = [
+      { w: 1, title: 'Fix the pilot in writing', items: [bo + ' and ' + oo + ' sign the scope, the stop condition and the escalation path.', 'Confirm the four controls are working, not just ticked.', 'Freeze the evaluation set so nobody tunes to it.'], decide: 'Is the written scope the one both owners accept?' },
+      { w: 2, title: 'Run it in review only mode', items: ['Run ' + fr + ' on live work with a person approving every output.', 'Log every input, output and action.', 'Compare against the current process daily.'], decide: 'Is quality at or above the threshold on live work?' },
+      { w: 3, title: 'Watch the stop condition', items: [oo + ' reviews the log twice a week against the stop condition.', 'Work through the open items in the risk register.', 'Run the cost numbers again with real review time.'], decide: 'Has anything crossed the stop condition?' },
+      { w: 4, title: 'Read out and decide', items: ['Write a one page readout from measured results.', 'Decide whether to widen, hold or stop.', 'Record what you learned in the decision record.'], decide: 'Widen the pilot, hold it, or stop.' }
+    ];
+    else if (v.code === 'no_route_qualifies') weeks = [
+      { w: 1, title: 'Check the bar', items: ['Ask whether the threshold and the budget are the right ones, and who set them.', 'Read the signal again. Is the problem as large as the pitch said?', 'List what each route would have to change to qualify.'], decide: 'Move the bar, change a route, or stop?' },
+      { w: 2, title: 'Look at redesign again', items: ['Test whether changing the work solves the problem with no model.', 'Price it the same way: monthly cost, setup, twelve months.', 'Check the estimates against someone who does the work.'], decide: 'Does a cheaper route now clear the bar?' },
+      { w: 3, title: 'Run the comparison again', items: ['Enter the revised numbers and read the verdict.', 'Walk the Failure Garden again with the new route.', 'Name the one fact that would change your mind.'], decide: 'Is there a route worth an evaluation?' },
+      { w: 4, title: 'Stop or restart', items: ['If nothing qualifies, write the stop decision and what was learned.', 'If something does, build the evaluation set first.', bo + ' signs either outcome.'], decide: 'Stop here, or restart with a changed route.' }
+    ];
+    else weeks = [
+      { w: 1, title: 'Close the evidence gaps', items: ['Gaps to close first: ' + gapText + '.', 'Start the evaluation set with ' + (r.gate.evaluation.required || 'the required number of') + ' cases, including the ones the Garden asked for.', oo + ' owns the list.'], decide: 'Is every gap on the list owned by a named person?' },
+      { w: 2, title: 'Build and score the evaluation set', items: ['Score every case against the written requirement.', 'Include ambiguous cases and the ones that need escalation.', 'Do not tune the system to the set while it is being scored.'], decide: 'Is the set complete and scored by someone other than the builder?' },
+      { w: 3, title: 'Measure the route', items: ['Run ' + fr + ' on the set and record the measured success.', 'Replace the estimate with the measurement in the Workbench.', 'Run the cost numbers again with the real review time.'], decide: 'Does the measured result clear the threshold?' },
+      { w: 4, title: 'Decide', items: ['Open the Atlas again with the measured numbers and read the verdict.', 'If the gate opens, plan a bounded pilot. If it does not, revise the route or stop.', bo + ' makes the call in writing.'], decide: 'Pilot, revise, or stop.' }
+    ];
+    return weeks;
+  }
+
+  function planMarkdown(s, now) {
+    var v = verdict(s), L = [];
+    L.push('# Prototype plan and 30 day sequence', '');
+    if (s.synthetic) L.push('> Synthetic example inputs. Every number and name is fictional.', '');
+    L.push('Verdict: ' + v.title, '', v.detail, '');
+    prototype(s).forEach(function (sec) { L.push('## ' + sec.h, ''); sec.items.forEach(function (i) { L.push('- ' + i); }); L.push(''); });
+    L.push('## 30 day sequence', '');
+    thirty(s).forEach(function (w) { L.push('### Week ' + w.w + ': ' + w.title, ''); w.items.forEach(function (i) { L.push('- ' + i); }); L.push('- Decision point: ' + w.decide, ''); });
+    L.push('Generated ' + WB.dateStamp(now) + ' with the Decision Atlas. This plan does not approve production deployment.');
+    return L.join('\n') + '\n';
+  }
+
+  function listHTML(items) { return '<ul>' + items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>'; }
+
+  function briefExtras(s) {
+    var A = s.atlas, m = A.market, h = [], v = verdict(s);
+    var grade = { anecdote: 'a story someone told', observed: 'something someone watched', measured: 'a count', '': 'not graded' }[A.signal];
+    h.push('<h2>The signal</h2><p><strong>The pitch as it was said.</strong> ' + WB.para(A.pitch) + '</p><p><strong>How the problem is known.</strong> ' + esc(grade) + '.</p>');
+    h.push('<h2>The workflow map</h2>');
+    var steps = stepInfo(s), K = { judgment: 'Judgment on messy input', rule: 'A fixed rule', external: 'Changes something outside' }, Ac = { model: 'A model', software: 'Software', human: 'A person' };
+    if (steps.length) h.push('<table><thead><tr><th>Step</th><th>What it is</th><th>Who acts</th></tr></thead><tbody>' + steps.map(function (x) { return '<tr><td>' + x.n + '. ' + esc(x.name) + '</td><td>' + esc(K[x.kind] || 'Not set') + '</td><td>' + esc(Ac[x.actor] || 'Not assigned') + '</td></tr>'; }).join('') + '</tbody></table>');
+    else h.push('<p><span class="none">No steps entered</span></p>');
+    h.push('<h2>The market choice</h2>');
+    var lab = { public: 'public', internal: 'internal', customer: 'customer', regulated: 'regulated', batch: 'minutes are fine', interactive: 'seconds matter', none: 'no team to run it', some: 'a small team', strong: 'a strong team', fast: 'it looked fast', cheap: 'it was the cheapest', fit: 'it fits the constraints' };
+    h.push('<ul><li>Data: ' + esc(lab[m.data] || 'Not entered') + '</li><li>Latency: ' + esc(lab[m.latency] || 'Not entered') + '</li><li>Team: ' + esc(lab[m.team] || 'Not entered') + '</li><li>Route chosen: ' + esc(m.pick ? routeLabel(m.pick) : 'Not chosen') + '</li><li>Why: ' + esc(lab[m.reason] || 'Not entered') + '</li>' +
+      '<li>' + (m.diligence.data ? 'Checked' : 'Not checked') + ': where the data goes, how long it is kept, who sees it</li><li>' + (m.diligence.exit ? 'Checked' : 'Not checked') + ': exporting data, prompts and the evaluation set, and switching</li><li>' + (m.diligence.pricing ? 'Checked' : 'Not checked') + ': how usage is priced and what doubling volume does</li></ul>');
+    h.push('<h2>Risk register</h2><table><thead><tr><th>Risk</th><th>Severity</th><th>Status</th><th>Next step</th><th>Owner</th></tr></thead><tbody>' + risks(s).map(function (x) { return '<tr><td>' + esc(x.name + ': ' + x.risk) + '</td><td>' + esc(x.severity) + '</td><td>' + esc(x.status) + '</td><td>' + esc(x.next) + '</td><td>' + esc(x.owner) + '</td></tr>'; }).join('') + '</tbody></table>');
+    h.push('<h2>Prototype plan</h2>');
+    prototype(s).forEach(function (sec) { h.push('<p><strong>' + esc(sec.h) + '</strong></p>' + listHTML(sec.items)); });
+    h.push('<h2>30 day sequence</h2>');
+    thirty(s).forEach(function (w) { h.push('<p><strong>Week ' + w.w + ': ' + esc(w.title) + '</strong></p>' + listHTML(w.items.concat(['Decision point: ' + w.decide]))); });
+    return { verdict: v, html: h.join('\n') };
+  }
+
+  function brief(s, now) { return WB.buildBrief(s, now, briefExtras(s)); }
+
+  function record(s, now) {
+    var rec = WB.buildRecord(s, now);
+    var v = verdict(s);
+    rec.derived.verdict = { code: v.code, title: v.title, detail: v.detail, gaps: v.gaps, focus_route: v.focusId };
+    rec.derived.risk_register = risks(s);
+    rec.derived.gate_sockets = gateSockets(s).sockets;
+    return rec;
+  }
+
+  // Four questions that stress the case, computed from the entries. They invent nothing.
+  function pts(n) { return WB.points(n) + (WB.points(n) === '1' ? ' point' : ' points'); }
+  function signed(n) { return n >= 0 ? 'saves ' + money(n) : 'costs ' + money(-n) + ' more'; }
+  function stressTests(s) {
+    var r = WB.evaluate(s), base = r.baseline, cards = [];
+    var proposed = r.routes.filter(function (x) { return WB.PROPOSED.indexOf(x.id) !== -1; });
+    var c1 = { title: 'What if volume is 25% lower?' };
+    var withCost = proposed.filter(function (x) { return x.firstYear !== null; });
+    if (!base.complete) c1.text = 'Enter the workload first. Then this card shows how the case against today moves when volume falls.';
+    else if (!withCost.length) c1.text = 'Enter the route estimates, then this card shows how the first year result moves when volume falls.';
+    else {
+      var low = base.monthly * 0.75;
+      c1.text = 'At 25% lower volume the current process costs ' + money(low) + ' a month instead of ' + money(base.monthly) + '. First year against it: ' +
+        withCost.map(function (x) { return lowerFirst(x.label) + ' ' + signed(base.yearly - x.firstYear) + ' as entered, ' + signed(low * WB.HORIZON_MONTHS - x.firstYear) + ' at lower volume'; }).join('; ') +
+        '. Your route estimates are typed in, so enter them again at the lower volume before you trust these figures.';
+    }
+    cards.push(c1);
+    var c2 = { title: 'What if the measured quality is lower than the estimate?' };
+    var thr = r.gate.threshold, withQ = proposed.filter(function (x) { return x.success !== null; });
+    if (thr === null || !withQ.length) c2.text = 'Enter the success estimates and the quality threshold first.';
+    else c2.text = withQ.map(function (x) {
+      var mg = x.success - thr;
+      return x.label + (mg >= 0 ? ' clears the ' + WB.points(thr) + '% threshold by ' + pts(mg) : ' is ' + pts(-mg) + ' under the ' + WB.points(thr) + '% threshold');
+    }).join('. ') + '. A measured result lower than the estimate by more than the margin fails the gate. That is why the gate asks for a measured result.';
+    cards.push(c2);
+    var c3 = { title: 'What if review takes twice as long?' };
+    var q = proposed.filter(function (x) { return x.status === 'pilot_candidate' || x.status === 'evidence_required'; }).sort(function (a, b) { return a.firstYear - b.firstYear; });
+    if (q.length >= 2) {
+      var flip = (q[1].firstYear - q[0].firstYear) / WB.HORIZON_MONTHS;
+      var share = q[0].monthly > 0 ? ' (' + Math.round(flip / q[0].monthly * 100) + '%)' : '';
+      c3.text = q[0].label + ' stays the lowest first year cost until its monthly cost rises by ' + money(Math.round(flip)) + share + '. If review takes twice as long, enter the monthly estimate again and see whether you cross that line.';
+    } else if (q.length === 1) c3.text = 'Only ' + lowerFirst(q[0].label) + ' clears the threshold and the budget, so there is no ranking to protect. The test is whether it still beats the current process when review takes longer.';
+    else c3.text = 'No route clears the threshold and the budget yet, so there is no ranking to test.';
+    cards.push(c3);
+    var c4 = { title: 'What does the setup estimate leave out?' };
+    var withS = proposed.filter(function (x) { return x.setup !== null; });
+    if (r.gate.budget === null || !withS.length) c4.text = 'Enter the setup estimates and the budget first.';
+    else c4.text = withS.map(function (x) {
+      var hd = r.gate.budget - x.setup;
+      return x.label + (hd >= 0 ? ' leaves ' + money(hd) + ' of the setup budget' : ' is ' + money(-hd) + ' over the setup budget');
+    }).join('. ') + '. Check what each estimate leaves out: integration, evaluation, monitoring and the human time that remains.';
+    cards.push(c4);
+    return cards;
+  }
+
+  return {
+    ROOMS: ROOMS, SPECIMENS: SPECIMENS, RESPONSE_LABEL: RESPONSE_LABEL,
+    ripples: ripples, blockers: blockers, verdict: verdict, gateSockets: gateSockets, progress: progress,
+    risks: risks, riskCSV: riskCSV, prototype: prototype, thirty: thirty, planMarkdown: planMarkdown,
+    brief: brief, record: record, stressTests: stressTests, severity: severity, stepInfo: stepInfo, routeLabel: routeLabel
+  };
+})(WB);
+/* ATLAS:END */
+
+/* WORLD:BEGIN */
+const WORLD = (function (WB, ATLAS) {
+  'use strict';
+  var VIEW_W = 960, VIEW_H = 540, GROUND = 440;
+  var JUMP = 700, GRAVITY = 1850, SPEED = 250, PLAYER_W = 28, PLAYER_H = 46;
+
+  function T(p, l, h) { return { t: 'text', p: p, l: l, h: h || '' }; }
+  function A(p, l, h) { return { t: 'area', p: p, l: l, h: h || '' }; }
+  function N(p, l, h, max) { return { t: 'num', p: p, l: l, h: h || '', max: max }; }
+  function P(p, l, o, h) { return { t: 'pick', p: p, l: l, o: o, h: h || '' }; }
+  function C(p, l) { return { t: 'check', p: p, l: l }; }
+
+  var KIND_OPTS = [
+    { v: 'judgment', l: 'Judgment on messy input' },
+    { v: 'rule', l: 'A fixed rule' },
+    { v: 'external', l: 'Changes something outside' }
+  ];
+  var ACTOR_OPTS = [{ v: 'model', l: 'A model' }, { v: 'software', l: 'Software' }, { v: 'human', l: 'A person' }];
+  var RESP = function (id, labels) {
+    return P('atlas.garden.' + id, 'What do you do about it?', [
+      { v: 'ignore', l: 'Walk past it', d: labels[0] },
+      { v: 'test', l: 'Turn it into a test', d: labels[1] },
+      { v: 'control', l: 'Put a control on it', d: labels[2] },
+      { v: 'redesign', l: 'Design it out', d: labels[3] }
+    ]);
+  };
+
+  var STATIONS = [
+    // The Signal Room
+    { id: 'pitch', room: 'signal', x: 260, kind: 'balloon', name: 'The Pitch', say: 'Every project starts with a sentence like this one. Write it exactly as it was said to you. Do not improve it.',
+      fields: [A('atlas.pitch', 'The pitch, as it was said to you', 'For example: "We should use AI for our support tickets."')] },
+    { id: 'problem', room: 'signal', x: 620, kind: 'lantern', name: 'The Problem', say: 'Under every pitch there is a person trying to get something done. Find them.',
+      fields: [T('workflow.user', 'Who does this work, and for whom'), T('workflow.task', 'The task'), A('workflow.outcome', 'The business result this must improve', 'A result the business already measures, not a model metric.')] },
+    { id: 'signal', room: 'signal', x: 980, kind: 'meter', name: 'The Signal Meter', say: 'How do you know the problem is real? Be honest about the grade. The world reads it.',
+      fields: [P('atlas.signal', 'How the problem is known', [
+        { v: 'anecdote', l: 'A story', d: 'Someone said it in a meeting or a message.' },
+        { v: 'observed', l: 'Something watched', d: 'Someone sat with the work and saw it.' },
+        { v: 'measured', l: 'A count', d: 'Someone counted it over a period.' }])] },
+    { id: 'counter', room: 'signal', x: 1340, kind: 'counter', name: 'The Counter', say: 'Put today on the table. Three numbers make the baseline every route will be held against.',
+      fields: [N('workload.tasks', 'Tasks per month'), N('workload.minutes', 'Minutes per task'), N('workload.rate', 'Loaded labor cost per hour (USD)'),
+        N('workload.quality', 'Current task success, percent (optional)', 'Shown beside each route. It does not change the gate.', 100)] },
+
+    // The Workflow Floor
+    { id: 'process', room: 'floor', x: 250, kind: 'desk', name: 'The Walkthrough', say: 'Describe how the work is done today, the way you would explain it to someone starting tomorrow.',
+      fields: [A('workflow.process', 'How it is done today')] },
+    { id: 'belt', room: 'floor', x: 640, kind: 'belt', name: 'The Belt', say: 'Put the steps on the belt, in order. Up to five. Then say what kind of step each one is.',
+      fields: [0, 1, 2, 3, 4].map(function (i) { return { t: 'steprow', i: i }; }) },
+    { id: 'board', room: 'floor', x: 1050, kind: 'board', name: 'The Assignment Board', say: 'Who acts at each step? A model, software, or a person. Where a step changes something outside, think about who is responsible.',
+      fields: [0, 1, 2, 3, 4].map(function (i) { return { t: 'stepactor', i: i }; }) },
+    { id: 'mao', room: 'floor', x: 1450, kind: 'plate', name: 'The MAO Plate', say: 'Model, Action, Orchestration. One box each. Say it plainly enough that someone could challenge it.',
+      fields: [A('mao.model', 'Model: what performs the reasoning, and how will its quality be evaluated?'), A('mao.action', 'Action: what may the system do with its output?'), A('mao.orchestration', 'Orchestration: how are tools, handoffs, exceptions and recovery coordinated?')] },
+
+    // The Model Market
+    { id: 'notice', room: 'market', x: 230, kind: 'notice', name: 'The Notice Board', say: 'Before you shop, pin up your constraints. Every stall is held against them.',
+      fields: [
+        P('atlas.market.data', 'The most sensitive data involved', [{ v: 'public', l: 'Public' }, { v: 'internal', l: 'Internal' }, { v: 'customer', l: 'Customer' }, { v: 'regulated', l: 'Regulated' }]),
+        P('atlas.market.latency', 'How fast an answer is needed', [{ v: 'batch', l: 'Minutes are fine' }, { v: 'interactive', l: 'Seconds matter' }]),
+        P('atlas.market.team', 'Who could run and maintain a system', [{ v: 'none', l: 'No team for it' }, { v: 'some', l: 'A small team' }, { v: 'strong', l: 'A strong team' }])] },
+    { id: 'stall_build', room: 'market', x: 620, kind: 'stall', route: 'build', name: 'The Workshop', say: 'Build. You own it, and you own everything that goes wrong with it. Enter your own estimates.',
+      fields: [N('routes.build.monthly', 'Monthly operating estimate (USD)'), N('routes.build.setup', 'One time setup estimate (USD)'), N('routes.build.success', 'Success estimate, percent', '', 100)] },
+    { id: 'stall_buy', room: 'market', x: 960, kind: 'stall', route: 'buy', name: 'The Shop', say: 'Buy. Someone else owns the machinery, and you rent their judgment. Enter your own estimates.',
+      fields: [N('routes.buy.monthly', 'Monthly operating estimate (USD)'), N('routes.buy.setup', 'One time setup estimate (USD)'), N('routes.buy.success', 'Success estimate, percent', '', 100)] },
+    { id: 'stall_redesign', room: 'market', x: 1300, kind: 'stall', route: 'redesign', name: 'The Drafting Table', say: 'Redesign. Change the work and see if the problem goes away. No model required.',
+      fields: [N('routes.redesign.monthly', 'Monthly operating estimate (USD)'), N('routes.redesign.setup', 'One time setup estimate (USD)'), N('routes.redesign.success', 'Success estimate, percent', '', 100)] },
+    { id: 'ledger', room: 'market', x: 1700, kind: 'ledger', name: 'The Ledger', say: 'Pick a route, say why, and tick only the checks you actually did. The world will take the checks at their word.',
+      fields: [
+        P('atlas.market.pick', 'The route you choose', [{ v: 'build', l: 'Build an AI system' }, { v: 'buy', l: 'Buy an AI product' }, { v: 'redesign', l: 'Redesign the workflow' }]),
+        P('atlas.market.reason', 'The main reason', [
+          { v: 'fast', l: 'It looked fast', d: 'The demo was quick and impressive.' },
+          { v: 'cheap', l: 'It was the cheapest', d: 'It had the lowest sticker price.' },
+          { v: 'fit', l: 'It fits my constraints', d: 'I tested it against the Notice Board.' }]),
+        C('atlas.market.diligence.data', 'I checked where the data goes, how long it is kept, and who can see it'),
+        C('atlas.market.diligence.exit', 'I checked that I can export my data, prompts and evaluation set, and switch'),
+        C('atlas.market.diligence.pricing', 'I checked how usage is priced and what the bill does if volume doubles')] },
+
+    // The Failure Garden
+    { id: 'spec_edge', room: 'garden', x: 260, kind: 'spec', spec: 'edge', name: 'The Thornling', say: 'It grows where the input stops looking like your examples.', fields: [RESP('edge', ['Accept it as it is.', 'Add edge cases to the evaluation set.', 'Send low confidence cases to a person.', 'Narrow the scope so this input never arrives.'])] },
+    { id: 'spec_bad', room: 'garden', x: 620, kind: 'spec', spec: 'bad', name: 'The Confident Fog', say: 'It sounds right. That is the whole problem.', fields: [RESP('bad', ['Accept it as it is.', 'Add wrong but plausible outputs to the evaluation set.', 'Require review before anything happens.', 'Remove the action this output could trigger.'])] },
+    { id: 'spec_privacy', room: 'garden', x: 980, kind: 'spec', spec: 'privacy', name: 'The Leakroot', say: 'It reaches under the fence, into logs, prompts and vendor retention windows.', fields: [RESP('privacy', ['Accept it as it is.', 'Add privacy probes to the evaluation set.', 'Log what leaves and limit what the system can touch.', 'Keep sensitive fields out of the model path.'])] },
+    { id: 'spec_lockin', room: 'garden', x: 1340, kind: 'spec', spec: 'lockin', name: 'The Tether', say: 'It grows from the choice you made in the Market.', fields: [RESP('lockin', ['Accept it as it is.', 'Write the exit plan and try switching once.', 'Keep a second route ready.', 'Choose the route that avoids dependence.'])] },
+    { id: 'spec_cost', room: 'garden', x: 1700, kind: 'spec', spec: 'cost', name: 'The Weed Patch', say: 'Operating cost grows slowly and then all at once.', fields: [RESP('cost', ['Accept it as it is.', 'Run the numbers again at lower volume and twice the review time.', 'Set a monthly spend limit with an alert.', 'Reduce what the model handles.'])] },
+    { id: 'spec_drift', room: 'garden', x: 2060, kind: 'spec', spec: 'drift', name: 'The Moth Swarm', say: 'Quality does not fall off a cliff. It drifts.', fields: [RESP('drift', ['Accept it as it is.', 'Run the evaluation set after every change and every month.', 'Alert on quality, with a named owner.', 'Freeze the inputs the system accepts.'])] },
+    { id: 'vane', room: 'garden', x: 2360, kind: 'vane', name: 'The Weather Vane', say: 'Four storms, computed from your own numbers. They invent nothing.', view: 'vane' },
+
+    // The Launch Gate
+    { id: 'bar', room: 'gate', x: 240, kind: 'post', name: 'The Bar', say: 'Where is the line a route has to clear? Set it before you see the result, not after.',
+      fields: [N('gate.threshold', 'Quality threshold, percent success', '', 100), N('gate.budget', 'Setup budget (USD)')] },
+    { id: 'evidence', room: 'gate', x: 600, kind: 'table', name: 'The Evidence Table', say: 'What counts as proof? An estimate is not a measured result. Mark a figure as measured only if it was.',
+      fields: [A('gate.evalRequirement', 'Evaluation requirement', 'What the evaluation set must contain and how a case counts as passed.'), N('gate.evalRequired', 'Evaluation cases required'), N('gate.evalCompleted', 'Evaluation cases completed'),
+        C('routes.build.measured', 'The build success figure was measured on completed evaluation cases'), C('routes.buy.measured', 'The buy success figure was measured on completed evaluation cases'), C('routes.redesign.measured', 'The redesign success figure was measured on completed evaluation cases')] },
+    { id: 'owners', room: 'gate', x: 960, kind: 'desks', name: 'The Owners Post', say: 'Two names. One for the business result and one for operating the system. Not a team. People.',
+      fields: [T('gate.businessOwner', 'Business owner'), T('gate.operatingOwner', 'Operating owner')] },
+    { id: 'escalation', room: 'gate', x: 1320, kind: 'bell', name: 'The Escalation Bell', say: 'When the system is wrong or unsure, who gets called, and how fast?',
+      fields: [A('gate.escalation', 'Escalation path')] },
+    { id: 'rollback', room: 'gate', x: 1680, kind: 'lever', name: 'The Rollback Lever', say: 'Write the way back while everyone still likes the project. Then say which controls are really in place.',
+      fields: [A('gate.stopCondition', 'Stop or rollback condition', 'The measured result that ends the pilot, and who acts on it.'),
+        C('gate.controls.review', 'A person reviews exceptions and low confidence cases'), C('gate.controls.rollback', 'There is a written way back to the current process'),
+        C('gate.controls.logging', 'Inputs, outputs and actions are logged'), C('gate.controls.limits', 'The system can only take the actions listed in the Action map')] },
+    { id: 'door', room: 'gate', x: 2000, kind: 'door', name: 'The Gate', say: 'It opens when the evidence is in. It shows exactly what is missing when it is not.', view: 'door' },
+
+    // The Control Room
+    { id: 'brief', room: 'control', x: 260, kind: 'console', name: 'The Decision Brief', say: 'One document for someone who was not in the room.', view: 'brief' },
+    { id: 'register', room: 'control', x: 620, kind: 'console', name: 'The Risk Register', say: 'Every risk the walk found, with a status, an owner and a next step.', view: 'register' },
+    { id: 'prototype', room: 'control', x: 980, kind: 'console', name: 'The Prototype Plan', say: 'What to build first, what to leave alone, and how it will be judged.', view: 'prototype' },
+    { id: 'thirty', room: 'control', x: 1340, kind: 'console', name: 'The 30 Day Sequence', say: 'Four weeks. Each ends with a decision point.', view: 'thirty' },
+    { id: 'record', room: 'control', x: 1640, kind: 'console', name: 'The Record', say: 'Save the run, bring a saved one back, or talk to Andrew about the parts only judgment can settle.', view: 'record' }
+  ];
+
+  var ROOM_GEO = {
+    signal: { w: 1600, platforms: [{ x: 420, y: GROUND - 110, w: 170 }, { x: 740, y: GROUND - 215, w: 150 }, { x: 1150, y: GROUND - 110, w: 170 }],
+      notes: [{ id: 'n1', x: 505, y: GROUND - 150 }, { id: 'n2', x: 815, y: GROUND - 255 }] },
+    floor: { w: 1800, platforms: [{ x: 430, y: GROUND - 110, w: 170 }, { x: 830, y: GROUND - 215, w: 160 }, { x: 1260, y: GROUND - 110, w: 170 }],
+      notes: [{ id: 'n3', x: 515, y: GROUND - 150 }, { id: 'n4', x: 910, y: GROUND - 255 }] },
+    market: { w: 2000, platforms: [{ x: 420, y: GROUND - 110, w: 150 }, { x: 800, y: GROUND - 215, w: 150 }, { x: 1480, y: GROUND - 110, w: 170 }],
+      notes: [{ id: 'n5', x: 495, y: GROUND - 150 }, { id: 'n6', x: 875, y: GROUND - 255 }] },
+    garden: { w: 2500, platforms: [{ x: 430, y: GROUND - 110, w: 150 }, { x: 800, y: GROUND - 215, w: 150 }, { x: 1520, y: GROUND - 110, w: 150 }, { x: 1880, y: GROUND - 215, w: 150 }],
+      notes: [{ id: 'n7', x: 505, y: GROUND - 150 }, { id: 'n8', x: 1955, y: GROUND - 255 }] },
+    gate: { w: 2200, platforms: [{ x: 410, y: GROUND - 110, w: 150 }, { x: 1130, y: GROUND - 215, w: 140 }, { x: 1500, y: GROUND - 110, w: 150 }],
+      notes: [{ id: 'n9', x: 485, y: GROUND - 150 }, { id: 'n10', x: 1200, y: GROUND - 255 }] },
+    control: { w: 1800, platforms: [{ x: 430, y: GROUND - 110, w: 150 }, { x: 800, y: GROUND - 215, w: 150 }, { x: 1150, y: GROUND - 110, w: 150 }],
+      notes: [{ id: 'n11', x: 505, y: GROUND - 150 }, { id: 'n12', x: 875, y: GROUND - 255 }] }
+  };
+
+  var NOTES = {
+    n1: 'A pitch names a tool. A problem names a person.',
+    n2: 'Ask what happens if the team does nothing for a quarter. If the answer is a shrug, you have found your first stop condition.',
+    n3: 'If you replaced the model tomorrow, what else would have to change? If the answer is everything, the system is too tightly tied to one vendor or one prompt.',
+    n4: 'Before you blame the model, look at the handoffs. That is where a good system tends to come apart.',
+    n5: 'A demo is one good day. Operating cost is every day.',
+    n6: 'Ask what it costs to leave before you ask what it costs to start.',
+    n7: 'The cases that matter are the ones you would rather not test.',
+    n8: 'A confident answer and a correct answer look the same until someone checks.',
+    n9: 'A favorable estimate is not a measured result.',
+    n10: 'Write the stop condition while everyone still likes the project.',
+    n11: 'A brief is finished when someone who was not in the room can act on it.',
+    n12: 'The tool organizes the decision. Applying it to your company is still work for someone with judgment.'
+  };
+
+  var INTROS = {
+    signal: 'Somebody said, "We should use AI." Find the person and the problem under that sentence.',
+    floor: 'Walk the work. At each step, decide who acts: a model, software, or a person who stays responsible.',
+    market: 'Three stalls and a ledger. Bring your own numbers. Nothing here has a price tag you did not write.',
+    garden: 'This is where launch problems grow before launch. What you chose earlier decides what is waiting here.',
+    gate: 'The gate opens for evidence, not for enthusiasm. It will tell you exactly what is missing.',
+    control: 'Everything you decided arrives here as something someone else can act on.'
+  };
+
+  function stationsIn(room) { return STATIONS.filter(function (x) { return x.room === room; }); }
+  function stationById(id) { return STATIONS.filter(function (x) { return x.id === id; })[0]; }
+
+  function newPlayer(x) { return { x: x || 120, y: GROUND, vx: 0, vy: 0, onGround: true, face: 1, t: 0 }; }
+
+  // One physics step. Platforms are one way: you can jump up through them and land on top.
+  function step(p, inp, dt, geo) {
+    if (dt > 0.05) dt = 0.05;
+    var dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+    var target = dir * SPEED;
+    var k = p.onGround ? 14 : 6;
+    p.vx += (target - p.vx) * Math.min(1, k * dt);
+    if (dir) p.face = dir;
+    if (inp.jump && p.onGround) { p.vy = -JUMP; p.onGround = false; }
+    var prevY = p.y;
+    p.vy += GRAVITY * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    if (p.x < PLAYER_W / 2) { p.x = PLAYER_W / 2; p.vx = 0; }
+    if (p.x > geo.w - PLAYER_W / 2) { p.x = geo.w - PLAYER_W / 2; p.vx = 0; }
+    var landed = false;
+    if (p.vy >= 0) {
+      geo.platforms.forEach(function (pl) {
+        if (prevY <= pl.y + 0.5 && p.y >= pl.y && p.x + PLAYER_W / 2 > pl.x && p.x - PLAYER_W / 2 < pl.x + pl.w) { p.y = pl.y; landed = true; }
+      });
+      if (p.y >= GROUND) { p.y = GROUND; landed = true; }
+    }
+    if (landed) { p.vy = 0; p.onGround = true; }
+    else if (p.onGround) {
+      // walked off a ledge
+      var onSomething = p.y >= GROUND - 0.5 || geo.platforms.some(function (pl) { return Math.abs(p.y - pl.y) < 1 && p.x + PLAYER_W / 2 > pl.x && p.x - PLAYER_W / 2 < pl.x + pl.w; });
+      if (!onSomething) p.onGround = false;
+    }
+    p.t += dt * (Math.abs(p.vx) > 20 ? 1 : 0);
+    return p;
+  }
+
+  function nearest(p, room) {
+    var best = null, bd = 70;
+    stationsIn(room).forEach(function (st) { var d = Math.abs(st.x - p.x); if (d < bd) { bd = d; best = st; } });
+    return best;
+  }
+  function nearNote(p, room, found) {
+    var hit = null;
+    ROOM_GEO[room].notes.forEach(function (n) { if (!found[n.id] && Math.abs(n.x - p.x) < 34 && Math.abs((n.y) - p.y) < 60) hit = n; });
+    return hit;
+  }
+
+  // The entries that belong to stations, so every typed field has a place in the world.
+  function fieldPaths() {
+    var out = [];
+    STATIONS.forEach(function (st) {
+      (st.fields || []).forEach(function (f) {
+        if (f.t === 'steprow') { out.push('atlas.steps.' + f.i + '.name'); out.push('atlas.steps.' + f.i + '.kind'); }
+        else if (f.t === 'stepactor') out.push('atlas.steps.' + f.i + '.actor');
+        else out.push(f.p);
+      });
+    });
+    return out;
+  }
+
+  return {
+    VIEW_W: VIEW_W, VIEW_H: VIEW_H, GROUND: GROUND, JUMP: JUMP, SPEED: SPEED, PLAYER_W: PLAYER_W, PLAYER_H: PLAYER_H,
+    KIND_OPTS: KIND_OPTS, ACTOR_OPTS: ACTOR_OPTS, STATIONS: STATIONS, ROOM_GEO: ROOM_GEO, NOTES: NOTES, INTROS: INTROS,
+    stationsIn: stationsIn, stationById: stationById, newPlayer: newPlayer, step: step, nearest: nearest, nearNote: nearNote, fieldPaths: fieldPaths
+  };
+})(WB, ATLAS);
+/* WORLD:END */
+
 (function () {
   'use strict';
-  var state = WB.emptyState();
+  var h = WB.esc;
   var $ = function (id) { return document.getElementById(id); };
+  var state = WB.emptyState();
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ROOMS = ATLAS.ROOMS;
+  function roomById(id) { return ROOMS.filter(function (r) { return r.id === id; })[0]; }
 
-  function getPath(obj, path) { return path.split('.').reduce(function (o, k) { return o[k]; }, obj); }
+  var ui = {
+    view: 'title', room: 'signal', player: WORLD.newPlayer(110), cam: 0, keys: {}, jumpHeld: false, near: null, nearNote: null,
+    found: {}, visited: {}, seen: {}, sig: {}, stirred: {}, sound: false, particles: [], t: 0, lastFrame: 0, dlg: null, toastTimer: null, noteMsg: null
+  };
+
+  function getPath(obj, path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, obj); }
   function setPath(obj, path, val) {
     var keys = path.split('.'), last = keys.pop();
     keys.reduce(function (o, k) { return o[k]; }, obj)[last] = val;
   }
 
-  function buildDynamicInputs() {
-    var host = $('route-inputs');
-    var html = '';
-    WB.ROUTES.forEach(function (r) {
-      if (r.id === 'current') return;
-      html += '<div class="card"><h3>' + WB.esc(r.label) + '</h3>' +
-        field('routes.' + r.id + '.monthly', 'Monthly operating estimate (USD)') +
-        field('routes.' + r.id + '.setup', 'One time setup estimate (USD)') +
-        field('routes.' + r.id + '.success', 'Success estimate (percent)', 'max="100"') +
-        '<label class="check"><input type="checkbox" data-bind-check="routes.' + r.id + '.measured" id="routes.' + r.id + '.measured"><span>This success figure was measured on completed evaluation cases</span></label></div>';
-    });
-    host.innerHTML = html;
-    var c = '';
-    WB.CONTROLS.forEach(function (x) {
-      c += '<label class="check"><input type="checkbox" data-bind-check="gate.controls.' + x.id + '" id="gate.controls.' + x.id + '"><span>' + WB.esc(x.label) + '</span></label>';
-    });
-    $('control-inputs').innerHTML = c;
+  /* ---------- sound (off until the player turns it on) ---------- */
+  var actx = null;
+  function blip(freq, dur, type, vol, delay) {
+    if (!ui.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + (delay || 0);
+      o.type = type || 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.07, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) { /* sound is optional */ }
   }
-  function field(path, label, extra) {
-    return '<div class="field"><label for="' + path + '">' + WB.esc(label) + '</label><input type="number" id="' + path + '" data-bind="' + path + '" min="0" step="any" inputmode="decimal" ' + (extra || '') + '></div>';
+  var SFX = {
+    open: function () { blip(520, 0.09); blip(780, 0.1, 'triangle', 0.06, 0.07); },
+    good: function () { blip(660, 0.1); blip(880, 0.1, 'triangle', 0.07, 0.09); blip(1175, 0.16, 'triangle', 0.07, 0.18); },
+    warn: function () { blip(330, 0.14, 'square', 0.04); blip(294, 0.2, 'square', 0.04, 0.12); },
+    bad: function () { blip(180, 0.26, 'sawtooth', 0.05); },
+    note: function () { blip(988, 0.08); blip(1319, 0.14, 'triangle', 0.06, 0.08); },
+    jump: function () { blip(420, 0.12, 'sine', 0.05); },
+    gate: function () { [523, 659, 784, 1047].forEach(function (f, i) { blip(f, 0.22, 'triangle', 0.08, i * 0.13); }); }
+  };
+
+  /* ---------- derived world ---------- */
+  var cache = null;
+  function world() {
+    if (!cache) cache = { r: WB.evaluate(state), rip: ATLAS.ripples(state), v: ATLAS.verdict(state), prog: ATLAS.progress(state), gate: ATLAS.gateSockets(state) };
+    return cache;
+  }
+  function tone(list) {
+    if (list.some(function (x) { return x.tone === 'bad'; })) return 'bad';
+    if (list.some(function (x) { return x.tone === 'warn'; })) return 'warn';
+    if (list.some(function (x) { return x.tone === 'good'; })) return 'good';
+    return list.length ? 'info' : '';
+  }
+  function stationRipples(id) { return world().rip.filter(function (x) { return x.stations.indexOf(id) !== -1; }); }
+  function roomRipples(room) { return world().rip.filter(function (x) { return x.room === room; }); }
+
+  function fieldFilled(f) {
+    if (f.t === 'check') return true;
+    if (f.t === 'steprow') return !!getPath(state, 'atlas.steps.' + f.i + '.name').trim() || f.i >= 2;
+    if (f.t === 'stepactor') { var st = state.atlas.steps[f.i]; return !st.name.trim() || !!st.actor; }
+    var v = getPath(state, f.p);
+    return typeof v === 'string' ? v.trim() !== '' : !!v;
+  }
+  function stationDone(st) {
+    if (!st.fields) return !!ui.visited[st.id];
+    return !!ui.visited[st.id] && st.fields.every(fieldFilled);
+  }
+  function stationTone(st) {
+    var rp = stationRipples(st.id);
+    return tone(rp);
   }
 
-  function writeInputs() {
-    document.querySelectorAll('[data-bind]').forEach(function (el) { el.value = getPath(state, el.getAttribute('data-bind')); });
-    document.querySelectorAll('[data-bind-check]').forEach(function (el) { el.checked = getPath(state, el.getAttribute('data-bind-check')) === true; });
+  /* ---------- field rendering (dialog and plain view share it) ---------- */
+  var uid = 0;
+  function optionList(opts, sel) {
+    return opts.map(function (o) { return '<option value="' + h(o.v) + '"' + (sel === o.v ? ' selected' : '') + '>' + h(o.l) + '</option>'; }).join('');
+  }
+  function fieldHTML(f, pre) {
+    var id = pre + (++uid), v;
+    if (f.t === 'text') { v = getPath(state, f.p); return '<div class="field"><label for="' + id + '">' + h(f.l) + (f.h ? '<span class="help">' + h(f.h) + '</span>' : '') + '</label><input type="text" id="' + id + '" data-bind="' + f.p + '" value="' + h(v) + '" autocomplete="off"></div>'; }
+    if (f.t === 'area') { v = getPath(state, f.p); return '<div class="field"><label for="' + id + '">' + h(f.l) + (f.h ? '<span class="help">' + h(f.h) + '</span>' : '') + '</label><textarea id="' + id + '" data-bind="' + f.p + '">' + h(v) + '</textarea></div>'; }
+    if (f.t === 'num') { v = getPath(state, f.p); return '<div class="field"><label for="' + id + '">' + h(f.l) + (f.h ? '<span class="help">' + h(f.h) + '</span>' : '') + '</label><input type="number" id="' + id + '" data-bind="' + f.p + '" value="' + h(v) + '" min="0"' + (f.max ? ' max="' + f.max + '"' : '') + ' step="any" inputmode="decimal"></div>'; }
+    if (f.t === 'check') { return '<label class="check"><input type="checkbox" data-bind-check="' + f.p + '"' + (getPath(state, f.p) === true ? ' checked' : '') + '><span>' + h(f.l) + '</span></label>'; }
+    if (f.t === 'pick') {
+      v = getPath(state, f.p);
+      return '<fieldset class="pick"><legend>' + h(f.l) + '</legend><div class="pickgrid">' + f.o.map(function (o, k) {
+        var rid = id + '-' + k;
+        return '<label class="pickcard" for="' + rid + '"><input type="radio" id="' + rid + '" name="' + id + '" data-bind-radio="' + f.p + '" value="' + h(o.v) + '"' + (v === o.v ? ' checked' : '') + '><span class="pt">' + h(o.l) + '</span>' + (o.d ? '<span class="pd">' + h(o.d) + '</span>' : '') + '</label>';
+      }).join('') + '</div></fieldset>';
+    }
+    if (f.t === 'steprow') {
+      var s1 = state.atlas.steps[f.i];
+      return '<div class="steprow"><span class="stepno">Step ' + (f.i + 1) + '</span><input type="text" id="' + id + '" aria-label="Step ' + (f.i + 1) + ' name" data-bind="atlas.steps.' + f.i + '.name" value="' + h(s1.name) + '" placeholder="' + (f.i < 2 ? 'Name the step' : 'Optional') + '" autocomplete="off">' +
+        '<select aria-label="Step ' + (f.i + 1) + ' type" data-bind="atlas.steps.' + f.i + '.kind"><option value="">What kind of step</option>' + optionList(WORLD.KIND_OPTS, s1.kind) + '</select></div>';
+    }
+    if (f.t === 'stepactor') {
+      var s2 = state.atlas.steps[f.i], nm = s2.name.trim();
+      var kl = WORLD.KIND_OPTS.filter(function (o) { return o.v === s2.kind; })[0];
+      return '<div class="steprow"><span class="stepno">Step ' + (f.i + 1) + '</span><span class="stepname' + (nm ? '' : ' none') + '">' + (nm ? h(nm) + (kl ? ' <em>(' + h(kl.l.toLowerCase()) + ')</em>' : '') : 'Empty. Name it at the Belt.') + '</span>' +
+        '<select aria-label="Who acts at step ' + (f.i + 1) + '" data-bind="atlas.steps.' + f.i + '.actor"' + (nm ? '' : ' disabled') + '><option value="">Who acts</option>' + optionList(WORLD.ACTOR_OPTS, s2.actor) + '</select></div>';
+    }
+    return '';
   }
 
-  function onInput(e) {
-    var el = e.target;
-    if (el.hasAttribute('data-bind')) setPath(state, el.getAttribute('data-bind'), el.value);
-    else if (el.hasAttribute('data-bind-check')) setPath(state, el.getAttribute('data-bind-check'), el.checked);
-    else return;
-    render();
+  function rippleListHTML(list, empty) {
+    if (!list.length) return '<li class="rip none">' + h(empty || 'Nothing yet. Make a choice and see what the world does.') + '</li>';
+    return list.map(function (x) {
+      return '<li class="rip t-' + x.tone + '"><span class="rmark" aria-hidden="true">' + ({ good: '+', warn: '!', bad: 'x', info: 'i' }[x.tone]) + '</span><span class="sr">' + ({ good: 'Good: ', warn: 'Caution: ', bad: 'Problem: ', info: 'Note: ' }[x.tone]) + '</span><strong>' + h(x.title) + '</strong><span class="rtext">' + h(x.text) + '</span></li>';
+    }).join('');
   }
 
-  function chip(code) { return '<span class="chip s-' + code + '">' + WB.esc(WB.statusLabel(code)) + '</span>'; }
-
-  function render() {
-    var r = WB.evaluate(state);
-    $('synthetic-banner').hidden = !state.synthetic;
-    $('out-base-month').textContent = WB.money(r.baseline.monthly);
-    $('out-base-year').textContent = WB.money(r.baseline.yearly);
-
-    var d = r.decision;
-    var dh = '<h3>' + WB.esc(d.title) + '</h3><p>' + WB.esc(d.detail) + '</p>';
-    if (d.notes && d.notes.length) dh += '<p>' + d.notes.map(WB.esc).join(' ') + '</p>';
-    if (d.gaps && d.gaps.length) dh += '<p><strong>Next evidence to collect</strong></p><ul class="gaps">' + d.gaps.map(function (g) { return '<li>' + WB.esc(g) + '</li>'; }).join('') + '</ul>';
-    $('decision').className = 'decision d-' + d.code;
-    $('decision').innerHTML = dh;
-
-    var rows = '';
-    r.routes.forEach(function (x) {
+  /* ---------- result renderers (shared) ---------- */
+  function verdictHTML(v) {
+    var out = '<div class="decision d-' + v.code + '"><h3>' + h(v.title) + '</h3><p>' + h(v.detail) + '</p>';
+    if (v.gaps && v.gaps.length) out += '<p><strong>What is missing</strong></p><ul class="gaps">' + v.gaps.map(function (g) { return '<li>' + h(g) + '</li>'; }).join('') + '</ul>';
+    return out + '</div>';
+  }
+  function chip(code) { return '<span class="chip s-' + code + '">' + h(WB.statusLabel(code)) + '</span>'; }
+  function routeTableHTML(r) {
+    var rows = r.routes.map(function (x) {
       var vs = x.id === 'current' ? 'Reference' : (x.vsCurrent === null ? 'Not entered' : (x.vsCurrent >= 0 ? WB.money(x.vsCurrent) + ' lower' : WB.money(-x.vsCurrent) + ' higher'));
       var succ = x.success === null ? 'Not entered' : (Math.round(x.success * 10) / 10) + '%' + (x.id === 'current' ? ' entered' : (x.measured ? ' measured' : ' estimated'));
-      rows += '<tr><th scope="row" style="text-transform:none;letter-spacing:0;font-size:inherit;color:inherit">' + WB.esc(x.label) + '</th><td class="num">' + WB.esc(WB.money(x.monthly)) + '</td><td class="num">' + WB.esc(WB.money(x.setup)) + '</td><td class="num">' + WB.esc(WB.money(x.firstYear)) + '</td><td class="num">' + WB.esc(vs) + '</td><td class="num">' + WB.esc(succ) + '</td><td>' + chip(x.status) + '</td></tr>';
-    });
-    document.querySelector('#route-table tbody').innerHTML = rows;
-
-    var gh = '';
-    r.routes.forEach(function (x) {
-      if (x.id === 'current' || !x.gaps.length) return;
-      gh += '<div class="card" style="margin-top:10px"><h3>' + WB.esc(x.label) + '</h3><ul class="gaps">' + x.gaps.map(function (g) { return '<li>' + WB.esc(g) + '</li>'; }).join('') + '</ul></div>';
-    });
-    $('route-gaps').innerHTML = gh;
-
-    function item(ok, text) { return '<li><span class="mark" aria-hidden="true">' + (ok ? '✓' : '✗') + '</span><span class="sr">' + (ok ? 'Met: ' : 'Not met: ') + '</span>' + WB.esc(text) + '</li>'; }
-    var g = r.gate;
-    var list = '';
-    list += item(g.threshold !== null && g.budget !== null, g.threshold !== null && g.budget !== null ? 'Quality threshold and setup budget are set.' : 'Set the quality threshold and the setup budget.');
-    list += item(g.evaluation.ok && g.evaluation.requirementWritten, g.evaluation.message + (g.evaluation.requirementWritten ? '' : ' Write the evaluation requirement.'));
-    list += item(g.owners.ok, g.owners.ok ? 'Business and operating owners are named.' : 'Name the ' + g.owners.missing.join(' and ') + '.');
-    list += item(g.stop.ok, g.stop.ok ? 'A stop condition is written.' : 'Write the stop condition.');
-    list += item(g.controls.ok, g.controls.ok ? 'All operating controls are in place.' : g.controls.missing.length + ' of ' + WB.CONTROLS.length + ' operating controls are not yet in place.');
-    $('gate-list').innerHTML = list;
+      return '<tr><th scope="row" class="rowh">' + h(x.label) + '</th><td class="num">' + h(WB.money(x.monthly)) + '</td><td class="num">' + h(WB.money(x.setup)) + '</td><td class="num">' + h(WB.money(x.firstYear)) + '</td><td class="num">' + h(vs) + '</td><td class="num">' + h(succ) + '</td><td>' + chip(x.status) + '</td></tr>';
+    }).join('');
+    return '<div class="tablewrap"><table><caption class="sr">Route comparison over twelve months</caption><thead><tr><th scope="col">Route</th><th scope="col" class="num">Monthly operating</th><th scope="col" class="num">Setup</th><th scope="col" class="num">First year</th><th scope="col" class="num">Against current, first year</th><th scope="col" class="num">Success</th><th scope="col">Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  function socketsHTML(g) {
+    return '<ul class="gate">' + g.sockets.map(function (x) {
+      return '<li class="' + (x.ok ? 'ok' : 'no') + '"><span class="mark" aria-hidden="true">' + (x.ok ? '✓' : '✗') + '</span><span class="sr">' + (x.ok ? 'Met: ' : 'Not met: ') + '</span><strong>' + h(x.label) + '</strong>' + (x.ok ? '' : '<span class="rtext">' + h(x.missing) + '</span>') + '</li>';
+    }).join('') + '</ul>';
+  }
+  function registerHTML() {
+    var rows = ATLAS.risks(state).map(function (x) {
+      return '<tr><td><strong>' + h(x.name) + '</strong><br><span class="muted small">' + h(x.risk) + '</span></td><td><span class="chip sev-' + x.severity + '">' + h(x.severity) + '</span></td><td>' + h(x.status) + '</td><td>' + h(x.next) + '</td><td>' + h(x.owner) + '</td></tr>';
+    }).join('');
+    return '<div class="tablewrap"><table><caption class="sr">Risk register</caption><thead><tr><th scope="col">Risk</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Next step</th><th scope="col">Owner</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  function prototypeHTML() {
+    return ATLAS.prototype(state).map(function (s) { return '<h3>' + h(s.h) + '</h3><ul class="plain">' + s.items.map(function (i) { return '<li>' + h(i) + '</li>'; }).join('') + '</ul>'; }).join('');
+  }
+  function thirtyHTML() {
+    return ATLAS.thirty(state).map(function (w) {
+      return '<div class="week"><div class="wk">Week ' + w.w + '</div><div><h3>' + h(w.title) + '</h3><ul class="plain">' + w.items.map(function (i) { return '<li>' + h(i) + '</li>'; }).join('') + '</ul><p class="decide"><strong>Decision point.</strong> ' + h(w.decide) + '</p></div></div>';
+    }).join('');
+  }
+  function stressHTML() {
+    return '<div class="stress">' + ATLAS.stressTests(state).map(function (c) { return '<div class="card"><h3>' + h(c.title) + '</h3><p>' + h(c.text) + '</p></div>'; }).join('') + '</div>';
+  }
+  function offersHTML() {
+    return '<div class="offers"><h3>Commission an expert readout</h3><p>The Atlas organizes the decision. Andrew can review the specific system, assumptions and evidence with your team.</p><ul>' +
+      '<li><strong>AI Architecture Readout, $500:</strong> one workflow, a concise Model, Action, Orchestration readout, and the next design gate.</li>' +
+      '<li><strong>Build or Buy Decision Brief, $1,000:</strong> a written comparison of the options, their assumptions, and a bounded pilot recommendation.</li>' +
+      '<li><strong>AI Evaluation and Release Gate, $2,000:</strong> review of one workflow, an evaluation plan, failure cases, ownership, and release criteria.</li>' +
+      '<li><strong>Monthly AI Operating Counsel, $3,500:</strong> eight hours over 30 days for linked product, architecture, evaluation, governance and economics decisions.</li></ul>' +
+      '<p class="small muted">Async review, preparation, written work, and any live session are included within the purchased time. Each offer has a defined scope. Monthly counsel is a one time purchase; clients rebook when they want another month.</p>' +
+      '<p><a class="btn primary" href="mailto:andrew@andmaverick.com?subject=Decision%20Atlas%20readout">Email andrew@andmaverick.com</a></p></div>';
+  }
+  function downloadButtons() {
+    return '<div class="btns noprint"><button type="button" class="primary" data-action="dl-brief">Download the decision brief</button><button type="button" data-action="dl-register">Download the risk register (CSV)</button><button type="button" data-action="dl-plan">Download the plan (Markdown)</button><button type="button" data-action="dl-record">Download the record (JSON)</button></div>';
   }
 
+  /* ---------- downloads ---------- */
   function download(name, mime, text) {
-    var blob = new Blob([text], { type: mime });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
+    var blob = new Blob([text], { type: mime }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
   }
+  var ACTIONS = {
+    'dl-brief': function () { download('decision-brief-' + WB.dateStamp() + '.html', 'text/html', ATLAS.brief(state)); },
+    'dl-register': function () { download('risk-register-' + WB.dateStamp() + '.csv', 'text/csv', ATLAS.riskCSV(state)); },
+    'dl-plan': function () { download('prototype-plan-' + WB.dateStamp() + '.md', 'text/markdown', ATLAS.planMarkdown(state)); },
+    'dl-record': function () { download('decision-record-' + WB.dateStamp() + '.json', 'application/json', JSON.stringify(ATLAS.record(state), null, 2)); },
+    'import': function () { $('file-import').click(); },
+    'print': function () { window.print(); }
+  };
 
-  function showImportError(msg) {
-    var el = $('import-error');
-    el.textContent = msg || '';
-    el.hidden = !msg;
+  /* ---------- toasts ---------- */
+  var pending = [], flushTimer = null;
+  function toast(msg, kind, strong) {
+    var host = $('toasts');
+    var el = document.createElement('div');
+    el.className = 'toast t-' + (kind || 'info');
+    el.innerHTML = (strong ? '<strong>' + h(strong) + '</strong> ' : '') + h(msg);
+    host.appendChild(el);
+    while (host.children.length > 3) host.removeChild(host.firstChild);
+    setTimeout(function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 400); }, 6500);
+  }
+  function flushToasts() {
+    flushTimer = null;
+    if (!pending.length) return;
+    var list = pending.slice(0, 2), rest = pending.length - list.length; pending = [];
+    list.forEach(function (x) {
+      var rm = roomById(x.room);
+      if (x.room !== ui.room || ui.view !== 'room') toast(x.title + '.', x.tone, 'Something stirred in ' + rm.name + ':');
+      else toast(x.text.split('. ')[0].replace(/\.$/, '') + '.', x.tone, x.title + '.');
+    });
+    if (rest > 0) toast(rest + ' more consequence' + (rest > 1 ? 's' : '') + ' found. The room lists them.', 'info');
+    var worst = tone(list);
+    (SFX[worst] || SFX.good)();
   }
 
-  function load(s) { state = s; showImportError(''); writeInputs(); render(); }
+  /* ---------- keeping the world current ---------- */
+  function sigOf(list) { return list.map(function (x) { return x.id + x.tone + (x.block ? '!' : ''); }).join('|'); }
+  function afterChange(quiet) {
+    cache = null;
+    var w = world();
+    w.rip.forEach(function (x) {
+      var key = x.id + '|' + x.tone;
+      if (!ui.seen[key]) {
+        ui.seen[key] = 1;
+        if (!quiet && x.tone !== 'info' && !(x.tone === 'warn' && /has not been met|has no grade|belt is nearly|baseline is blank|No route chosen|No one to call|no way back/.test(x.title))) pending.push(x);
+      }
+    });
+    ROOMS.forEach(function (rm) {
+      var s = sigOf(roomRipples(rm.id));
+      if (ui.sig[rm.id] !== undefined && ui.sig[rm.id] !== s && !quiet && !(rm.id === ui.room && (ui.view === 'room' || ui.dlg))) ui.stirred[rm.id] = true;
+      ui.sig[rm.id] = s;
+    });
+    if (!quiet && pending.length && !flushTimer) flushTimer = setTimeout(flushToasts, 650);
+    if (quiet) pending = [];
+    updateHUD();
+    refreshOpen();
+  }
 
-  buildDynamicInputs();
-  document.addEventListener('input', onInput);
-  document.addEventListener('change', onInput);
-  $('btn-example').addEventListener('click', function () { load(WB.exampleState()); $('result').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-  $('btn-clear').addEventListener('click', function () { load(WB.emptyState()); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  $('btn-print').addEventListener('click', function () { window.print(); });
-  $('btn-brief').addEventListener('click', function () { download('ai-decision-brief-' + WB.dateStamp() + '.html', 'text/html', WB.buildBrief(state)); });
-  $('btn-record').addEventListener('click', function () { download('ai-decision-record-' + WB.dateStamp() + '.json', 'application/json', JSON.stringify(WB.buildRecord(state), null, 2)); });
-  $('btn-import').addEventListener('click', function () { $('file-import').click(); });
+  function attention(room) { return roomRipples(room).filter(function (x) { return x.tone === 'bad'; }).length; }
+
+  function updateHUD() {
+    var w = world(), nav = $('lanterns');
+    nav.innerHTML = ROOMS.map(function (rm) {
+      var p = w.prog[rm.id], lit = p.done === p.total, att = attention(rm.id);
+      return '<button type="button" class="lantern' + (lit ? ' lit' : (p.done ? ' part' : '')) + (ui.stirred[rm.id] ? ' stirred' : '') + '" data-room="' + rm.id + '"' + (ui.view === 'room' && ui.room === rm.id ? ' aria-current="true"' : '') +
+        ' aria-label="' + h(rm.name) + ': ' + p.done + ' of ' + p.total + ' lit' + (att ? ', ' + att + ' need attention' : '') + (ui.stirred[rm.id] ? ', something changed here' : '') + '">' +
+        '<span class="lamp" aria-hidden="true"></span><span class="lname">' + h(rm.no + '. ' + rm.short) + '</span></button>';
+    }).join('');
+    $('notes-count').textContent = Object.keys(ui.found).length + ' of 12';
+    $('syn-chip').hidden = !state.synthetic;
+    $('btn-sound').setAttribute('aria-pressed', ui.sound ? 'true' : 'false');
+    $('btn-sound').textContent = ui.sound ? 'Sound on' : 'Sound off';
+    if (ui.view === 'map') renderMap();
+    if (ui.view === 'room') renderRoomPanels();
+  }
+
+  function refreshOpen() {
+    if (ui.dlg && ui.dlg.station) {
+      var st = ui.dlg.station, el = $('dlg-rip');
+      if (el) {
+        var list = st.view === 'door' ? roomRipples('gate') : (st.view === 'vane' ? roomRipples('garden') : stationRipples(st.id));
+        el.innerHTML = rippleListHTML(list);
+      }
+    }
+    if (ui.view === 'plain') updatePlainLive();
+  }
+
+  /* ---------- views ---------- */
+  function show(view) {
+    ui.view = view;
+    ['title', 'map', 'room', 'plain'].forEach(function (v) { $('v-' + v).hidden = v !== view; });
+    $('hud-nav').hidden = view === 'title';
+    document.body.setAttribute('data-view', view);
+    if (view === 'map') renderMap();
+    if (view === 'plain') renderPlain();
+    if (view === 'room') { resizeCanvas(); renderRoomPanels(); }
+    updateHUD();
+    window.scrollTo(0, 0);
+    ui.lastFrame = 0;
+  }
+
+  var MAP_POS = { signal: [15, 70], floor: [30, 30], market: [48, 72], garden: [64, 28], gate: [80, 68], control: [85, 20] };
+  function buildMap() {
+    var pts = ROOMS.map(function (rm) { return MAP_POS[rm.id][0] + ',' + (MAP_POS[rm.id][1] * 0.56); }).join(' ');
+    var svg = '<svg class="mapsvg" viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="dots" width="2" height="2" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".18" fill="currentColor" opacity=".25"/></pattern></defs>' +
+      '<rect width="100" height="56" fill="url(#dots)"/>' +
+      '<ellipse cx="14" cy="38" rx="13" ry="9" class="land l1"/><ellipse cx="31" cy="18" rx="12" ry="8" class="land l2"/><ellipse cx="50" cy="39" rx="13" ry="9" class="land l3"/><ellipse cx="66" cy="17" rx="13" ry="9" class="land l4"/><ellipse cx="82" cy="37" rx="12" ry="9" class="land l5"/><ellipse cx="93" cy="14" rx="9" ry="7" class="land l6"/>' +
+      '<polyline points="' + pts + '" class="trail"/></svg>';
+    var nodes = ROOMS.map(function (rm) {
+      return '<button type="button" class="node" data-room="' + rm.id + '" style="left:' + MAP_POS[rm.id][0] + '%;top:' + MAP_POS[rm.id][1] + '%"><span class="nno">' + rm.no + '</span><span class="nname">' + h(rm.name) + '</span><span class="nsub" data-sub="' + rm.id + '"></span></button>';
+    }).join('');
+    $('mapbox').innerHTML = svg + nodes + '<div id="avatar" class="avatar" aria-hidden="true"></div>';
+  }
+  function renderMap() {
+    var w = world();
+    ROOMS.forEach(function (rm) {
+      var node = document.querySelector('.node[data-room="' + rm.id + '"]');
+      if (!node) return;
+      var p = w.prog[rm.id], att = attention(rm.id);
+      node.className = 'node' + (p.done === p.total ? ' lit' : (p.done ? ' part' : '')) + (ui.stirred[rm.id] ? ' stirred' : '') + (att ? ' warn' : '');
+      var sub = node.querySelector('.nsub');
+      sub.textContent = p.done + ' of ' + p.total + ' lit' + (att ? ', ' + att + ' need attention' : '') + (ui.stirred[rm.id] ? ', something changed' : '');
+    });
+    var av = $('avatar');
+    if (av) { av.style.left = MAP_POS[ui.room][0] + '%'; av.style.top = (MAP_POS[ui.room][1] - 9) + '%'; }
+    var v = w.v;
+    $('map-verdict').className = 'decision d-' + v.code;
+    $('map-verdict').innerHTML = '<h3>' + h(v.title) + '</h3><p>' + h(v.code === 'incomplete' ? 'The Atlas is still mostly dark. Walk the rooms in any order. Your choices change what the later rooms show.' : v.detail) + '</p>';
+  }
+
+  function renderRoomPanels() {
+    var rm = roomById(ui.room), p = world().prog[ui.room];
+    $('room-name').textContent = rm.no + '. ' + rm.name;
+    $('room-goal').textContent = WORLD.INTROS[ui.room];
+    var sl = WORLD.stationsIn(ui.room).map(function (st) {
+      var tn = stationTone(st), done = stationDone(st);
+      var status = done ? 'Done' : (ui.visited[st.id] ? 'Started' : 'Not visited');
+      if (tn === 'bad') status += ', problem found'; else if (tn === 'warn') status += ', caution';
+      return '<li><button type="button" class="stbtn" data-station="' + st.id + '"><span class="dot ' + (tn || (done ? 'good' : '')) + '" aria-hidden="true"></span><span><strong>' + h(st.name) + '</strong><span class="small muted"> ' + h(status) + '</span></span></button></li>';
+    }).join('');
+    $('station-list').innerHTML = sl;
+    $('room-ripples').innerHTML = rippleListHTML(roomRipples(ui.room), 'Nothing yet. Open a station and make a choice.');
+    $('room-lit').textContent = p.done + ' of ' + p.total + ' lit';
+    var nfound = WORLD.ROOM_GEO[ui.room].notes.filter(function (n) { return ui.found[n.id]; }).length;
+    $('room-notes').textContent = nfound + ' of 2 field notes found here';
+    $('cv').setAttribute('aria-label', rm.name + '. A side view of the room. Use the list of stations beside it to reach every part without walking.');
+  }
+
+  function enterRoom(id) {
+    ui.room = id; ui.noteMsg = null; ui.player = WORLD.newPlayer(110); ui.cam = 0; ui.stirred[id] = false; ui.particles = [];
+    show('room');
+    if (!ui.greeted) { ui.greeted = true; toast('Walk up to anything and press E. Every choice changes what the other rooms show.', 'info', 'Plumb:'); }
+    $('cv').focus({ preventScroll: true });
+    SFX.open();
+  }
+
+  /* ---------- dialogs ---------- */
+  function viewHTML(st) {
+    var w = world(), v = w.v, r = w.r;
+    var dark = ROOMS.filter(function (rm) { return rm.id !== 'control' && w.prog[rm.id].done !== w.prog[rm.id].total; });
+    var warn = dark.length ? '<div class="banner">These outputs are only as complete as the rooms behind them. Not yet lit: ' + h(dark.map(function (rm) { return rm.name; }).join(', ')) + '.</div>' : '';
+    if (st.view === 'door') return verdictHTML(v) + '<h3>The sockets</h3>' + socketsHTML(w.gate) + '<h3>The routes</h3>' + routeTableHTML(r) + '<p class="small muted">Passing the gate makes a route a pilot candidate. It does not approve production deployment.</p>';
+    if (st.view === 'vane') return stressHTML();
+    if (st.view === 'brief') return warn + verdictHTML(v) + '<h3>The routes</h3>' + routeTableHTML(r) + '<p class="small muted">The full brief adds the signal, the workflow map, the market choice, the risk register, the prototype plan and the 30 day sequence. Every figure is an entry you made. It is an estimate unless marked as measured.</p>' + downloadButtons();
+    if (st.view === 'register') return warn + registerHTML() + '<div class="btns noprint"><button type="button" class="primary" data-action="dl-register">Download the risk register (CSV)</button></div>';
+    if (st.view === 'prototype') return warn + prototypeHTML() + '<div class="btns noprint"><button type="button" class="primary" data-action="dl-plan">Download the plan (Markdown)</button></div>';
+    if (st.view === 'thirty') return warn + thirtyHTML() + '<div class="btns noprint"><button type="button" class="primary" data-action="dl-plan">Download the plan (Markdown)</button></div>';
+    if (st.view === 'record') {
+      var notes = Object.keys(WORLD.NOTES).filter(function (k) { return ui.found[k]; });
+      return '<p>Everything you entered stays in this page. Nothing is sent anywhere. Save the record to keep your run, or bring a saved one back.</p>' + downloadButtons() +
+        '<div class="btns noprint"><button type="button" data-action="import">Import a saved record</button><button type="button" data-action="print">Print this page</button></div>' +
+        '<h3>Field notes you found (' + notes.length + ' of 12)</h3>' + (notes.length ? '<ul class="plain">' + notes.map(function (k) { return '<li>' + h(WORLD.NOTES[k]) + '</li>'; }).join('') + '</ul>' : '<p class="muted">None yet. They are hidden on the ledges in every room.</p>') +
+        offersHTML() + '<p class="limits">This tool helps teams organize a decision. It does not conduct a security review, certify compliance, test source code, validate vendor claims, or authorize deployment. Review privacy, security, legal and operational requirements with the owners responsible for them.</p>';
+    }
+    return '';
+  }
+
+  function openDialog(html, station) {
+    var d = $('dlg');
+    d.innerHTML = html;
+    ui.dlg = { station: station || null };
+    if (!d.open) d.showModal();
+    var first = d.querySelector('input:not([type=radio]),textarea,select,button.primary,[data-action]');
+    var f = d.querySelector('.dlg-body input:not([type=radio]):not([type=checkbox]),.dlg-body textarea,.dlg-body input[type=radio]:checked,.dlg-body input[type=radio],.dlg-body select,.dlg-body input[type=checkbox]');
+    (f || d.querySelector('.closebtn')).focus({ preventScroll: true });
+    d.scrollTop = 0;
+    refreshOpen();
+  }
+  function openStation(id) {
+    var st = WORLD.stationById(id), rm = roomById(st.room);
+    ui.visited[id] = true;
+    var body = st.view ? viewHTML(st) : st.fields.map(function (f) { return fieldHTML(f, 'd'); }).join('');
+    var showNotes = !(st.view && ['brief', 'register', 'prototype', 'thirty', 'record'].indexOf(st.view) !== -1);
+    var extra = '';
+    if (st.route) extra = '<div id="route-live"></div>';
+    openDialog('<div class="dlg-in"><div class="dlg-head"><div><div class="eyebrow">' + h(rm.name) + '</div><h2 id="dlg-title">' + h(st.name) + '</h2></div><button type="button" class="closebtn" data-action="close">Close</button></div>' +
+      '<p class="say"><span class="who">Plumb</span> ' + h(st.say) + '</p><div class="dlg-body">' + body + extra + '</div>' +
+      (showNotes ? '<section class="notes" aria-labelledby="dn"><h3 id="dn">The world responds</h3><ul class="riplist" id="dlg-rip" aria-live="polite"></ul></section>' : '') + '</div>', st);
+    $('dlg').setAttribute('aria-labelledby', 'dlg-title');
+    SFX.open();
+    afterChange(true);
+    if (ui.view === 'room') renderRoomPanels();
+  }
+  function closeDialog() { var d = $('dlg'); if (d.open) d.close(); }
+  $('dlg').addEventListener('close', function () {
+    ui.dlg = null;
+    if (pending.length) { clearTimeout(flushTimer); flushTimer = null; flushToasts(); }
+    updateHUD();
+    if (ui.view === 'room') $('cv').focus({ preventScroll: true });
+  });
+
+  function openMenu() {
+    openDialog('<div class="dlg-in"><div class="dlg-head"><div><div class="eyebrow">Decision Atlas</div><h2 id="dlg-title">Menu</h2></div><button type="button" class="closebtn" data-action="close">Close</button></div>' +
+      '<div class="dlg-body"><div class="btns"><button type="button" class="primary" data-action="example">Load the synthetic example</button><button type="button" data-action="clear">Clear everything</button><button type="button" data-action="import">Import a saved record</button><button type="button" data-action="dl-record">Download the record (JSON)</button></div>' +
+      '<div class="btns"><button type="button" data-action="sound">' + (ui.sound ? 'Turn sound off' : 'Turn sound on') + '</button><button type="button" data-action="plain">' + (ui.view === 'plain' ? 'Back to the world' : 'Use the plain view') + '</button><button type="button" data-action="title">Title screen</button></div>' +
+      '<p class="small muted">Nothing is saved between visits. Download the record to keep your run. Walk with the arrow keys or A and D, jump with Space, use what is near with E or Enter. Every station is also in a list under the room.</p></div></div>', null);
+    $('dlg').setAttribute('aria-labelledby', 'dlg-title');
+  }
+
+  /* ---------- plain view ---------- */
+  function renderPlain() {
+    uid = 0;
+    var out = '<div class="wrap"><div class="eyebrow">Decision Atlas, plain view</div><h1>The same decision, as a form.</h1><p class="lede">Every room and every consequence from the world, in reading order. Nothing here differs from the world except how you move through it.</p>' +
+      '<div class="btns noprint"><button type="button" class="primary" data-action="world">Back to the world</button><button type="button" data-action="example">Load the synthetic example</button><button type="button" data-action="clear">Clear everything</button><button type="button" data-action="import">Import a saved record</button></div>';
+    ROOMS.filter(function (rm) { return rm.id !== 'control'; }).forEach(function (rm) {
+      out += '<section class="step" aria-labelledby="ph-' + rm.id + '"><div class="step-no">Room ' + rm.no + '</div><h2 id="ph-' + rm.id + '">' + h(rm.name) + '</h2><p class="hint">' + h(WORLD.INTROS[rm.id]) + '</p>';
+      WORLD.stationsIn(rm.id).forEach(function (st) {
+        if (!st.fields) return;
+        out += '<div class="card pcard"><h3>' + h(st.name) + '</h3><p class="hint">' + h(st.say) + '</p>' + st.fields.map(function (f) { return fieldHTML(f, 'p'); }).join('') + '</div>';
+      });
+      out += '<h3 style="margin-top:14px">What the world noticed</h3><ul class="riplist" data-live-room="' + rm.id + '"></ul></section>';
+    });
+    out += '<section id="plain-results" class="step"><div class="step-no">Room 6</div><h2>The Control Room</h2><div id="plain-live"></div></section>' + offersHTML() + '</div>';
+    $('v-plain').innerHTML = out;
+    updatePlainLive();
+  }
+  function updatePlainLive() {
+    var w = world();
+    document.querySelectorAll('[data-live-room]').forEach(function (el) { el.innerHTML = rippleListHTML(roomRipples(el.getAttribute('data-live-room'))); });
+    var el = $('plain-live');
+    if (!el) return;
+    el.innerHTML = verdictHTML(w.v) + routeTableHTML(w.r) + '<h3 style="margin-top:22px">The Launch Gate</h3>' + socketsHTML(w.gate) + '<h3 style="margin-top:22px">Stress tests</h3>' + stressHTML() +
+      '<h3 style="margin-top:22px">Risk register</h3>' + registerHTML() + '<h2 style="margin-top:30px">Prototype plan</h2>' + prototypeHTML() + '<h2 style="margin-top:30px">30 day sequence</h2>' + thirtyHTML() + downloadButtons() +
+      '<p class="small muted" style="margin-top:14px">Passing the gate makes a route a pilot candidate. It does not approve production deployment.</p>';
+  }
+
+  /* ---------- state loading ---------- */
+  function loadState(s, room, quiet) {
+    $('toasts').innerHTML = ''; state = s; ui.seen = {}; ui.sig = {}; ui.stirred = {}; pending = []; ui.visited = {};
+    if (s.synthetic) WORLD.STATIONS.forEach(function (st) { ui.visited[st.id] = true; });
+    cache = null;
+    afterChange(true);
+    $('import-error').hidden = true;
+    if (room) { if (room === 'map') show('map'); else enterRoom(room); }
+    else if (ui.view === 'plain') renderPlain();
+  }
+
+  /* ---------- events ---------- */
+  function onEdit(e) {
+    var el = e.target, p;
+    if (!el.getAttribute) return;
+    if ((p = el.getAttribute('data-bind'))) setPath(state, p, el.value);
+    else if ((p = el.getAttribute('data-bind-check'))) setPath(state, p, el.checked);
+    else if ((p = el.getAttribute('data-bind-radio'))) { if (!el.checked) return; setPath(state, p, el.value); }
+    else return;
+    if (state.synthetic && el.type !== 'radio') { /* the example stays marked until Clear */ }
+    afterChange();
+    if (e.type === 'change') { /* choices land on change */ }
+  }
+  document.addEventListener('input', onEdit);
+  document.addEventListener('change', onEdit);
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-action],[data-room],[data-station],[data-go]') : null;
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+    if (a) {
+      if (a === 'close') closeDialog();
+      else if (a === 'begin') enterRoom('signal');
+      else if (a === 'map') { closeDialog(); show('map'); }
+      else if (a === 'example') { closeDialog(); loadState(WB.exampleState(), 'control'); toast('Every number and name here is fictional. Walk back through the rooms to see how each choice changed what you find.', 'info', 'Synthetic example loaded.'); }
+      else if (a === 'clear') { closeDialog(); loadState(WB.emptyState(), 'map'); }
+      else if (a === 'sound') { ui.sound = !ui.sound; if (ui.sound) SFX.good(); closeDialog(); updateHUD(); }
+      else if (a === 'plain') { closeDialog(); show(ui.view === 'plain' ? 'map' : 'plain'); }
+      else if (a === 'world') show('map');
+      else if (a === 'title') { closeDialog(); show('title'); }
+      else if (a === 'menu') openMenu();
+      else if (ACTIONS[a]) ACTIONS[a]();
+      return;
+    }
+    var rm = el.getAttribute('data-room');
+    if (rm) { closeDialog(); enterRoom(rm); return; }
+    var sid = el.getAttribute('data-station');
+    if (sid) { openStation(sid); return; }
+  });
+
   $('file-import').addEventListener('change', function (e) {
     var f = e.target.files && e.target.files[0];
     if (!f) return;
     var rd = new FileReader();
     rd.onload = function () {
-      try { load(WB.parseRecord(String(rd.result))); } catch (err) { showImportError(err.message); }
+      try { closeDialog(); loadState(WB.parseRecord(String(rd.result)), ui.view === 'plain' ? null : 'map'); toast('Your saved run is back. Everything you entered was restored.', 'good', 'Record imported.'); }
+      catch (err) { var b = $('import-error'); b.textContent = err.message; b.hidden = false; show(ui.view === 'title' ? 'title' : ui.view); }
       e.target.value = '';
     };
     rd.readAsText(f);
   });
 
-  writeInputs();
-  render();
+  /* ---------- the canvas world ---------- */
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var VW = WORLD.VIEW_W, VH = WORLD.VIEW_H, G = WORLD.GROUND;
+  var INK = '#1d1b18', PAPER = '#f4ecd8';
+  var COL = { teal: '#16928a', tealD: '#0b5c56', amber: '#f0a93b', red: '#d4503a', green: '#58a862', blue: '#5b80b8', plum: '#8a5aa3', stone: '#8d887a' };
+  var THEME = {
+    signal: { sky: ['#1b2348', '#3d4d8c'], far: '#2b3568', mid: '#232b57', ground: '#2a3160', top: '#4b5aa5', glow: COL.amber },
+    floor: { sky: ['#d8cca6', '#f1e8cd'], far: '#c1b48d', mid: '#a99b73', ground: '#8e8160', top: '#b3a47c', glow: COL.teal },
+    market: { sky: ['#f2b56a', '#fbe5b5'], far: '#e39f58', mid: '#cc8445', ground: '#b4803f', top: '#d19a5a', glow: COL.red },
+    garden: { sky: ['#112a27', '#2b5a4b'], far: '#1c423a', mid: '#173730', ground: '#1d4136', top: '#2f6a55', glow: COL.green },
+    gate: { sky: ['#291f3f', '#6c4b7d'], far: '#4b3a66', mid: '#3a2d55', ground: '#3b3252', top: '#5a4b7a', glow: COL.amber },
+    control: { sky: ['#0e2d38', '#1f5a6e'], far: '#17475a', mid: '#12394a', ground: '#15414f', top: '#2a6d82', glow: COL.teal }
+  };
+
+  function zoomNow() { return (cv.clientWidth && cv.clientWidth < 700) ? 1.45 : 1; }
+  function viewW() { return VW / zoomNow(); }
+  function resizeCanvas() {
+    var w = cv.clientWidth || VW, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var bw = Math.round(w * dpr);
+    if (cv.width !== bw) { cv.width = bw; cv.height = Math.round(bw * VH / VW); }
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  function rr(x, y, w, h2, r, fill, stroke, lw) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h2, r); else ctx.rect(x, y, w, h2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke !== null) { ctx.lineWidth = lw || 3; ctx.strokeStyle = stroke || INK; ctx.stroke(); }
+  }
+  function circ(x, y, r, fill, stroke, lw) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke !== null) { ctx.lineWidth = lw || 3; ctx.strokeStyle = stroke || INK; ctx.stroke(); }
+  }
+  function poly(pts, fill, stroke, lw) {
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke !== null) { ctx.lineWidth = lw || 3; ctx.strokeStyle = stroke || INK; ctx.lineJoin = 'round'; ctx.stroke(); }
+  }
+  function line(x1, y1, x2, y2, col, lw) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineWidth = lw || 3; ctx.strokeStyle = col || INK; ctx.lineCap = 'round'; ctx.stroke(); }
+  function label(txt2, x, y, size, col, align, weight) {
+    ctx.font = (weight || 700) + ' ' + (size || 14) + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+    ctx.textAlign = align || 'center'; ctx.fillStyle = col || INK; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(txt2, x, y);
+  }
+  function tag(txt2, x, y, bg, fg) {
+    ctx.font = '700 12px system-ui,sans-serif';
+    var w = Math.ceil(ctx.measureText(txt2).width) + 16;
+    rr(x - w / 2, y - 14, w, 22, 11, bg, INK, 2);
+    label(txt2, x, y + 2, 12, fg || INK);
+  }
+  function fit(txt2, n) { txt2 = (txt2 || '').trim(); return txt2.length > n ? txt2.slice(0, n - 1) + '...' : txt2; }
+  function sw(t, a, sp) { return reduceMotion ? 0 : Math.sin(t * (sp || 2) + (a || 0)); }
+
+  /* backgrounds with parallax */
+  function drawBackground(room, cam, t) {
+    var th = THEME[room], g = ctx.createLinearGradient(0, 0, 0, G);
+    g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, -200, VW, VH + 200);
+    var i, x;
+    if (room === 'signal') {
+      for (i = 0; i < 40; i++) { x = (i * 197 + 40 - cam * 0.05) % VW; if (x < 0) x += VW; circ(x, 30 + (i * 53) % 190, 1.4, 'rgba(255,255,255,.7)', null); }
+      for (i = 0; i < 7; i++) {
+        x = ((i * 330 - cam * 0.25) % 2400 + 2400) % 2400 - 200;
+        line(x, G, x, G - 190 - (i % 3) * 40, th.far, 6); line(x - 22, G, x, G - 190 - (i % 3) * 40, th.far, 3); line(x + 22, G, x, G - 190 - (i % 3) * 40, th.far, 3);
+        var on = reduceMotion || Math.sin(t * 3 + i) > 0; circ(x, G - 190 - (i % 3) * 40, 5, on ? COL.red : '#5a2a2a', null);
+        if (!reduceMotion) { var rad = ((t * 40 + i * 20) % 60); ctx.globalAlpha = 1 - rad / 60; circ(x, G - 190 - (i % 3) * 40, rad, null, 'rgba(240,169,59,.8)', 2); ctx.globalAlpha = 1; }
+      }
+    } else if (room === 'floor') {
+      for (i = 0; i < 9; i++) { x = ((i * 260 - cam * 0.25) % 2340 + 2340) % 2340 - 200; rr(x, G - 150 - (i % 3) * 30, 150, 150 + (i % 3) * 30, 4, th.far, null); rr(x + 100, G - 230 - (i % 2) * 20, 22, 90, 2, th.mid, null); for (var k = 0; k < 3; k++) rr(x + 18 + k * 40, G - 120 - (i % 3) * 30, 24, 28, 3, 'rgba(255,248,220,.6)', null); }
+    } else if (room === 'market') {
+      for (i = 0; i < 9; i++) { x = ((i * 270 - cam * 0.25) % 2430 + 2430) % 2430 - 200; poly([[x, G], [x + 70, G - 150 - (i % 3) * 25], [x + 140, G]], th.far, null); }
+      for (i = 0; i < 16; i++) { x = ((i * 130 - cam * 0.4) % 2080 + 2080) % 2080 - 100; poly([[x, 70 + sw(t, i) * 3], [x + 24, 70 + sw(t, i) * 3], [x + 12, 100]], i % 2 ? COL.red : COL.amber, null); }
+      line(-100, 70, VW + 100, 70, 'rgba(60,30,10,.4)', 2);
+    } else if (room === 'garden') {
+      for (i = 0; i < 12; i++) { x = ((i * 220 - cam * 0.2) % 2640 + 2640) % 2640 - 200; circ(x + 40, G - 190 - (i % 3) * 25, 74, th.far, null); rr(x + 34, G - 140, 14, 140, 3, th.mid, null); }
+      for (i = 0; i < 22; i++) { x = ((i * 91 - cam * 0.6 + sw(t, i, 0.7) * 20) % 1300 + 1300) % 1300 - 160; circ(x, 120 + (i * 37) % 260 + sw(t, i * 2, 1) * 8, 2.4, 'rgba(255,240,150,' + (0.5 + 0.4 * sw(t, i, 3)) + ')', null); }
+    } else if (room === 'gate') {
+      for (i = 0; i < 6; i++) { x = ((i * 400 - cam * 0.2) % 2400 + 2400) % 2400 - 300; poly([[x, G], [x + 180, G - 220 - (i % 3) * 40], [x + 360, G]], th.far, null); }
+      circ(760, 120, 44, 'rgba(255,225,160,.8)', null);
+    } else {
+      for (i = 0; i < 12; i++) { x = ((i * 180 - cam * 0.25) % 2160 + 2160) % 2160 - 160; rr(x, G - 210, 100, 210, 4, th.far, null); for (var j = 0; j < 6; j++) circ(x + 20 + (j % 2) * 30, G - 190 + Math.floor(j / 2) * 30, 4, (i + j) % 3 === 0 && !reduceMotion && Math.sin(t * 4 + i * j) > 0 ? COL.amber : 'rgba(150,230,225,.5)', null); }
+    }
+    // ground
+    ctx.fillStyle = th.ground; ctx.fillRect(0, G, VW, VH - G);
+    ctx.fillStyle = th.top; ctx.fillRect(0, G, VW, 14);
+    ctx.fillStyle = 'rgba(0,0,0,.14)';
+    for (i = 0; i < 24; i++) { x = ((i * 90 - cam) % 2160 + 2160) % 2160 - 100; ctx.fillRect(x, G + 30 + (i % 3) * 24, 46, 4); }
+    line(0, G, VW, G, INK, 4);
+  }
+
+  function drawPlatform(pl, room) {
+    var th = THEME[room];
+    rr(pl.x, pl.y, pl.w, 16, 6, th.top, INK, 3);
+    rr(pl.x + 4, pl.y + 16, pl.w - 8, 8, 3, th.ground, INK, 2);
+  }
+
+  /* status glyph over a station */
+  function statusMark(st, x, y, t) {
+    var tn = stationTone(st), done = stationDone(st), bob = sw(t, x, 3) * 3;
+    if (tn === 'bad') { circ(x, y + bob, 12, COL.red, INK, 3); label('!', x, y + 5 + bob, 16, '#fff'); }
+    else if (tn === 'warn') { circ(x, y + bob, 12, COL.amber, INK, 3); label('?', x, y + 5 + bob, 15, INK); }
+    else if (done) { circ(x, y + bob, 12, COL.green, INK, 3); label('✓', x, y + 5 + bob, 15, '#fff'); }
+    else if (!ui.visited[st.id]) { circ(x, y + bob, 10, COL.teal, INK, 3); circ(x, y + bob, 3, '#fff', null); }
+  }
+
+  /* the stations */
+  var DRAW = {};
+  DRAW.balloon = function (st, t) {
+    var x = st.x, A = state.atlas, found = w2().rip.some(function (r) { return r.id === 'problem_found'; });
+    var s0 = found ? 0.42 : 1, by = G - 215 + sw(t, 1, 1.2) * 6 + (found ? 70 : 0);
+    line(x, G - 8, x, by + 62 * s0, INK, 2);
+    ctx.save(); ctx.translate(x, by); ctx.scale(s0, s0);
+    ctx.beginPath(); ctx.ellipse(0, 0, 70, 78, 0, 0, Math.PI * 2); ctx.fillStyle = COL.amber; ctx.fill(); ctx.lineWidth = 4 / s0; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-24, -26, 14, 22, -0.5, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill();
+    ctx.restore();
+    if (!found) {
+      var pitch = fit(A.pitch, 46) || 'WE SHOULD USE AI', lines3 = [''];
+      pitch.split(' ').forEach(function (w3) { var cur = lines3[lines3.length - 1]; if ((cur + ' ' + w3).trim().length <= 12 || !cur) lines3[lines3.length - 1] = (cur + ' ' + w3).trim(); else if (lines3.length < 4) lines3.push(w3); });
+      lines3.forEach(function (l3, i) { label(l3, x, by - (lines3.length - 1) * 9 + i * 18 + 4, 14, INK); });
+    } else { label('pitch', x, by + 6, 11, INK); for (var i = 0; i < 5; i++) circ(x - 60 + i * 30, G - 30 - (i % 2) * 6, 3, 'rgba(240,169,59,.7)', null); }
+    rr(x - 26, G - 14, 52, 14, 4, '#6b5b42', INK, 3);
+  };
+  DRAW.lantern = function (st, t) {
+    var x = st.x, f = state.workflow, n = (f.user.trim() ? 1 : 0) + (f.task.trim() ? 1 : 0) + (f.outcome.trim() ? 1 : 0);
+    rr(x - 5, G - 150, 10, 150, 3, '#4a3d2c', INK, 3);
+    if (n) { var g = ctx.createRadialGradient(x, G - 175, 4, x, G - 175, 40 + n * 38); g.addColorStop(0, 'rgba(255,230,150,.95)'); g.addColorStop(1, 'rgba(255,230,150,0)'); ctx.fillStyle = g; ctx.fillRect(x - 160, G - 330, 320, 320); }
+    rr(x - 22, G - 200, 44, 52, 8, n ? '#ffe39a' : '#3b3a47', INK, 3);
+    for (var i = 0; i < n; i++) circ(x - 10 + i * 10, G - 176, 4, COL.amber, INK, 2);
+    if (n === 3 && !reduceMotion) for (var k = 0; k < 8; k++) { var a = t * 0.8 + k * Math.PI / 4; line(x + Math.cos(a) * 36, G - 176 + Math.sin(a) * 36, x + Math.cos(a) * 52, G - 176 + Math.sin(a) * 52, 'rgba(255,230,150,.8)', 3); }
+  };
+  DRAW.meter = function (st, t) {
+    var x = st.x, v = state.atlas.signal, val = { '': 0.05, anecdote: 0.25, observed: 0.6, measured: 0.92 }[v];
+    rr(x - 60, G - 130, 120, 130, 8, '#3c4472', INK, 3);
+    ctx.beginPath(); ctx.arc(x, G - 70, 44, Math.PI, 0); ctx.lineWidth = 12; ctx.strokeStyle = '#2a2f55'; ctx.stroke();
+    var cols = [COL.red, COL.amber, COL.green];
+    for (var i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x, G - 70, 44, Math.PI + i * Math.PI / 3, Math.PI + (i + 1) * Math.PI / 3 - 0.04); ctx.lineWidth = 8; ctx.strokeStyle = cols[i]; ctx.stroke(); }
+    var ang = Math.PI + val * Math.PI + sw(t, 0, 6) * 0.02;
+    line(x, G - 70, x + Math.cos(ang) * 40, G - 70 + Math.sin(ang) * 40, INK, 4); circ(x, G - 70, 6, INK, null);
+    label({ '': 'ungraded', anecdote: 'a story', observed: 'watched', measured: 'counted' }[v], x, G - 24, 13, PAPER);
+  };
+  DRAW.counter = function (st, t) {
+    var x = st.x, b = world().r.baseline;
+    rr(x - 90, G - 70, 180, 70, 6, '#5b4a35', INK, 3); rr(x - 96, G - 80, 192, 14, 5, '#8a7352', INK, 3);
+    for (var i = 0; i < 4; i++) { line(x - 62 + i * 40, G - 120, x - 62 + i * 40, G - 84, INK, 2); for (var j = 0; j < 3; j++) circ(x - 62 + i * 40, G - 112 + j * 10, 6, [COL.amber, COL.teal, COL.red][(i + j) % 3], INK, 2); }
+    rr(x - 100, G - 168, 200, 38, 8, b.complete ? '#0f2f3a' : '#33343f', INK, 3);
+    label(b.complete ? WB.money(b.monthly) + ' a month' : 'baseline blank', x, G - 143, 17, b.complete ? '#9ae6df' : '#999', 'center');
+  };
+  DRAW.desk = function (st) {
+    var x = st.x; rr(x - 80, G - 66, 160, 66, 6, '#7a6444', INK, 3); rr(x - 90, G - 76, 180, 12, 4, '#a08660', INK, 3);
+    rr(x - 52, G - 108, 54, 34, 3, PAPER, INK, 3); line(x - 44, G - 98, x - 8, G - 98, '#8a8678', 2); line(x - 44, G - 90, x - 16, G - 90, '#8a8678', 2);
+    line(x + 40, G - 76, x + 40, G - 128, INK, 4); poly([[x + 24, G - 128], [x + 56, G - 128], [x + 46, G - 148], [x + 34, G - 148]], COL.amber, INK, 3);
+  };
+  DRAW.belt = function (st, t) {
+    var steps = ATLAS.stepInfo(state), all = state.atlas.steps, x0 = st.x - 250;
+    rr(x0 - 20, G - 38, 540, 22, 11, '#4d4a42', INK, 3);
+    if (!reduceMotion) for (var i = 0; i < 18; i++) { var xx = x0 - 10 + ((i * 30 + t * 40) % 540); line(xx, G - 34, xx, G - 20, '#7d786b', 3); }
+    for (var k = 0; k < 5; k++) { circ(x0 + k * 125 - 10 + 20, G - 6, 8, '#3a382f', INK, 2); }
+    all.forEach(function (s0, i2) {
+      var cx = x0 + i2 * 120 + 30, has = s0.name.trim(), col = { model: COL.teal, software: COL.blue, human: COL.amber }[s0.actor] || '#b9b3a1';
+      if (!has) { rr(cx - 28, G - 90, 56, 52, 5, null, 'rgba(29,27,24,.35)', 2); return; }
+      var bob = sw(t, i2, 2) * 1.2;
+      rr(cx - 30, G - 94 + bob, 60, 56, 6, col, INK, 3);
+      if (s0.kind === 'external') { ctx.save(); ctx.beginPath(); ctx.rect(cx - 30, G - 94 + bob, 60, 56); ctx.clip(); for (var q = -2; q < 8; q++) line(cx - 40 + q * 14, G - 36 + bob, cx - 14 + q * 14, G - 96 + bob, 'rgba(180,40,30,.55)', 6); ctx.restore(); rr(cx - 30, G - 94 + bob, 60, 56, 6, null, INK, 3); }
+      label(String(i2 + 1), cx, G - 60 + bob, 22, s0.actor ? '#fff' : INK);
+      label(fit(s0.name, 14), cx, G + 20, 11, PAPER, 'center', 600);
+    });
+  };
+  DRAW.board = function (st, t) {
+    var x = st.x; rr(x - 130, G - 190, 260, 190, 8, '#2c3a3a', INK, 4);
+    label('WHO ACTS', x, G - 168, 13, PAPER);
+    state.atlas.steps.forEach(function (s0, i) {
+      var y = G - 146 + i * 28, has = s0.name.trim();
+      label(String(i + 1), x - 108, y + 5, 13, PAPER);
+      rr(x - 90, y - 10, 200, 20, 5, has ? 'rgba(255,255,255,.08)' : null, has ? null : 'rgba(255,255,255,.2)', 1);
+      if (has) {
+        var col = { model: COL.teal, software: COL.blue, human: COL.amber }[s0.actor] || '#777';
+        circ(x - 76, y, 7, col, INK, 2);
+        label(fit(s0.name, 20), x - 62, y + 4, 11, PAPER, 'left', 500);
+        if (s0.kind === 'external' && s0.actor === 'model') { poly([[x + 118, y - 9], [x + 130, y + 9], [x + 106, y + 9]], COL.red, INK, 2); }
+      }
+    });
+    rr(x - 4, G - 8, 8, 8, 2, INK, null);
+  };
+  DRAW.plate = function (st, t) {
+    var x = st.x, m = state.mao, vals = [['M', m.model], ['A', m.action], ['O', m.orchestration]];
+    vals.forEach(function (p, i) {
+      var cx = x - 80 + i * 80, on = p[1].trim() !== '';
+      rr(cx - 6, G - 70, 12, 70, 3, '#4a4a56', INK, 2);
+      circ(cx, G - 100, 32, on ? [COL.teal, COL.amber, COL.plum][i] : '#555', INK, 4);
+      label(p[0], cx, G - 90, 30, on ? '#fff' : '#999');
+      if (on && !reduceMotion) circ(cx, G - 100, 38 + sw(t, i, 3) * 3, null, 'rgba(255,255,255,.35)', 2);
+    });
+  };
+  DRAW.notice = function (st) {
+    var x = st.x, m = state.atlas.market, items = [m.data || 'data?', m.latency || 'speed?', m.team || 'team?'];
+    rr(x - 70, G - 190, 140, 190, 8, '#8b6a3e', INK, 4);
+    items.forEach(function (it, i) { var on = [m.data, m.latency, m.team][i]; rr(x - 54, G - 170 + i * 52, 108, 40, 4, on ? PAPER : 'rgba(244,236,216,.4)', INK, 2); label(on ? it : it, x, G - 144 + i * 52, 14, INK); circ(x, G - 168 + i * 52, 4, COL.red, INK, 2); });
+  };
+  DRAW.stall = function (st, t) {
+    var x = st.x, r = world().r.routes.filter(function (q) { return q.id === st.route; })[0], pick = state.atlas.market.pick === st.route;
+    var name = { build: 'BUILD', buy: 'BUY', redesign: 'REDESIGN' }[st.route], col = { build: COL.teal, buy: COL.blue, redesign: COL.plum }[st.route];
+    rr(x - 100, G - 90, 200, 90, 4, '#6a4f31', INK, 3);
+    for (var i = 0; i < 8; i++) poly([[x - 112 + i * 28, G - 150], [x - 84 + i * 28, G - 150], [x - 84 + i * 28, G - 124 + sw(t, i, 3) * 1.5], [x - 98 + i * 28, G - 114 + sw(t, i, 3) * 1.5], [x - 112 + i * 28, G - 124]], i % 2 ? PAPER : col, INK, 2);
+    rr(x - 112, G - 166, 224, 22, 4, col, INK, 3); label(name, x, G - 150, 16, '#fff');
+    rr(x - 88, G - 84, 176, 40, 4, PAPER, INK, 2);
+    label(r.monthly === null ? 'monthly ?' : WB.money(r.monthly) + ' / mo', x, G - 66, 14, INK); label(r.setup === null ? 'setup ?' : WB.money(r.setup) + ' setup', x, G - 50, 12, '#555', 'center', 600);
+    if (pick) { line(x + 100, G - 166, x + 100, G - 230, INK, 3); poly([[x + 100, G - 230], [x + 142, G - 218 + sw(t, 1, 4) * 3], [x + 100, G - 206]], COL.amber, INK, 3); }
+    var chain = pick && st.route !== 'redesign' && !state.atlas.market.diligence.exit;
+    if (chain) { for (var c = 0; c < 6; c++) { circ(x - 60 + c * 24, G - 30 + sw(t, c, 2) * 2, 8, null, '#c9c3b0', 4); } circ(x - 70, G - 8, 12, '#333', INK, 3); }
+    if (r.status && r.status !== 'incomplete') tag(WB.statusLabel(r.status), x, G - 180, { pilot_candidate: '#bfe5c7', evidence_required: '#f7e1a7', not_qualified: '#f0bcb2', reference: '#ddd' }[r.status]);
+  };
+  DRAW.ledger = function (st) {
+    var x = st.x, m = state.atlas.market, d = m.diligence;
+    rr(x - 8, G - 100, 16, 100, 3, '#4a3d2c', INK, 3);
+    poly([[x - 90, G - 130], [x + 90, G - 130], [x + 110, G - 100], [x - 110, G - 100]], '#7a3b2a', INK, 3);
+    rr(x - 80, G - 190, 160, 66, 6, PAPER, INK, 3);
+    [['data', d.data], ['exit', d.exit], ['price', d.pricing]].forEach(function (c, i) { var cx = x - 50 + i * 50; rr(cx - 14, G - 178, 28, 28, 4, '#fff', INK, 2); if (c[1]) label('✓', cx, G - 156, 22, COL.green); label(c[0], cx, G - 134, 11, INK, 'center', 600); });
+    if (m.pick) tag(ATLAS.routeLabel(m.pick), x, G - 208, '#bfe5c7');
+  };
+  var SPEC_NAME = ['edge', 'bad', 'privacy', 'lockin', 'cost', 'drift'];
+  DRAW.spec = function (st, t) {
+    var id = st.spec, x = st.x, resp = state.atlas.garden[id], sev = ATLAS.severity(state, id);
+    var sc = resp === '' ? 1 : (resp === 'ignore' ? (sev === 'high' ? 1.25 : 1.1) : 0.62);
+    var tint = resp === '' ? '#6f7f7a' : (resp === 'ignore' ? COL.red : COL.green);
+    if (resp === '' && sev === 'low') sc = 0.7;
+    ctx.save(); ctx.translate(x, G); ctx.scale(sc, sc);
+    var w3 = sw(t, x, 2);
+    if (id === 'edge') { for (var i = 0; i < 9; i++) { var a = -Math.PI + (i + 0.5) * Math.PI / 9; poly([[Math.cos(a) * 20, -30 + Math.sin(a) * 20], [Math.cos(a) * 74, -30 + Math.sin(a) * 74 + w3 * 3], [Math.cos(a + 0.18) * 20, -30 + Math.sin(a + 0.18) * 20]], tint, INK, 3); } circ(0, -30, 26, resp === '' ? '#59655f' : tint, INK, 4); circ(-8, -34, 3, '#fff', null); circ(8, -34, 3, '#fff', null); }
+    else if (id === 'bad') { [[-40, -60, 38], [0, -86, 46], [42, -58, 36], [0, -44, 44]].forEach(function (c, i) { circ(c[0], c[1] + w3 * 3, c[2], i === 3 ? (resp === '' ? '#7d8a84' : tint) : 'rgba(235,235,240,.92)', INK, 3); }); circ(-12, -58, 4, INK, null); circ(12, -58, 4, INK, null); ctx.beginPath(); ctx.arc(0, -46, 10, 0.1 * Math.PI, 0.9 * Math.PI); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); }
+    else if (id === 'privacy') { for (var j = 0; j < 5; j++) { ctx.beginPath(); ctx.moveTo(-60 + j * 30, 0); ctx.quadraticCurveTo(-30 + j * 30, -50 + w3 * 6, -20 + j * 26, -90 - j * 6); ctx.lineWidth = 8; ctx.strokeStyle = tint; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); } rr(-16, -64, 32, 40, 6, '#c9c3b0', INK, 3); circ(0, -48, 6, INK, null); rr(-2, -48, 4, 14, 1, INK, null); if (resp === '' || resp === 'ignore') for (var d = 0; d < 3; d++) circ(-20 + d * 20, -10 + ((t * 30 + d * 20) % 30), 3, 'rgba(120,200,255,.8)', null); }
+    else if (id === 'lockin') { rr(-8, -150, 16, 150, 3, '#6b5b42', INK, 3); for (var k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(-10, -k * 24); ctx.bezierCurveTo(50 + w3 * 4, -k * 24 - 16, -50, -k * 24 - 10, 10, -k * 24 - 24); ctx.lineWidth = sev === 'high' ? 14 : (sev === 'low' ? 5 : 9); ctx.strokeStyle = tint; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); } }
+    else if (id === 'cost') { var hgt = sev === 'low' ? 40 : 70; for (var m2 = 0; m2 < 14; m2++) { var gx = -70 + m2 * 10; poly([[gx - 5, 0], [gx + w3 * 4, -hgt - (m2 % 4) * 14], [gx + 5, 0]], m2 % 2 ? tint : '#3a7f46', INK, 2); } }
+    else { for (var q = 0; q < 9; q++) { var mx = Math.cos(t * 1.2 + q) * 50 + (q - 4) * 10, my = -70 + Math.sin(t * 1.7 + q * 1.3) * 32; poly([[mx, my], [mx - 14, my - 8], [mx - 10, my + 6]], tint, INK, 2); poly([[mx, my], [mx + 14, my - 8], [mx + 10, my + 6]], tint, INK, 2); } rr(-4, -20, 8, 20, 2, '#6b5b42', INK, 2); }
+    ctx.restore();
+    if (resp === '') { ctx.fillStyle = 'rgba(190,205,200,.28)'; ctx.beginPath(); ctx.ellipse(x, G - 40, 90, 70, 0, 0, Math.PI * 2); ctx.fill(); label('?', x, G - 50, 30, 'rgba(255,255,255,.7)'); }
+    else tag(ATLAS.RESPONSE_LABEL[resp], x, G + 22, resp === 'ignore' ? '#f0bcb2' : '#bfe5c7');
+  };
+  DRAW.vane = function (st, t) {
+    var x = st.x; rr(x - 4, G - 170, 8, 170, 2, '#4a4a56', INK, 3);
+    var a = sw(t, 0, 1) * 0.3; ctx.save(); ctx.translate(x, G - 170); ctx.rotate(a);
+    poly([[-50, 0], [30, -10], [50, 0], [30, 10]], COL.amber, INK, 3); poly([[-50, 0], [-68, -16], [-68, 16]], COL.amber, INK, 3); ctx.restore();
+    [[-50, G - 230], [30, G - 250], [90, G - 224]].forEach(function (c, i) { ctx.fillStyle = 'rgba(210,220,230,.9)'; circ(x + c[0], c[1] + sw(t, i, 1.5) * 4, 30, 'rgba(210,220,230,.92)', INK, 3); });
+    for (var i = 0; i < 6; i++) line(x - 60 + i * 18, G - 205 + sw(t, i, 1.5) * 4, x - 66 + i * 18 + ((t * 80) % 18), G - 160, 'rgba(120,190,255,.7)', 2);
+  };
+  DRAW.post = function (st) {
+    var x = st.x, g = state.gate;
+    rr(x - 5, G - 200, 10, 200, 3, '#6b5b42', INK, 3);
+    rr(x - 100, G - 196, 170, 44, 6, PAPER, INK, 3); label('BAR', x - 80, G - 176, 12, '#555', 'left'); label(g.threshold !== '' ? g.threshold + '% success' : 'not set', x - 20, G - 164, 16, INK, 'center');
+    rr(x - 70, G - 140, 170, 44, 6, PAPER, INK, 3); label('BUDGET', x - 56, G - 120, 12, '#555', 'left'); label(g.budget !== '' ? WB.money(WB.num(g.budget)) : 'not set', x + 24, G - 108, 16, INK, 'center');
+  };
+  DRAW.table = function (st, t) {
+    var x = st.x, g = world().r.gate, req = g.evaluation.required || 0, done = g.evaluation.completed || 0, p = req ? Math.min(1, done / req) : 0;
+    rr(x - 100, G - 70, 200, 70, 6, '#5b4a35', INK, 3); rr(x - 110, G - 80, 220, 14, 5, '#8a7352', INK, 3);
+    for (var i = 0; i < 12; i++) { var on = i / 12 < p; rr(x - 90 + i * 15, G - 110 - (i % 3) * 3, 12, 26, 2, on ? COL.green : '#d8d1bd', INK, 2); }
+    rr(x - 80, G - 160, 160, 26, 6, '#1f2f35', INK, 3); label(req ? done + ' of ' + req + ' cases' : 'no cases set', x, G - 142, 14, '#9ae6df');
+  };
+  DRAW.desks = function (st) {
+    var x = st.x, g = state.gate;
+    [[-60, g.businessOwner, 'BUSINESS'], [60, g.operatingOwner, 'OPERATING']].forEach(function (d, i) {
+      var cx = x + d[0], on = d[1].trim() !== ''; rr(cx - 46, G - 60, 92, 60, 5, '#6a5236', INK, 3); rr(cx - 52, G - 68, 104, 12, 4, '#8f7650', INK, 3);
+      if (on) { circ(cx, G - 104, 14, '#e9c9a0', INK, 3); rr(cx - 17, G - 90, 34, 24, 8, [COL.teal, COL.plum][i], INK, 3); }
+      else { rr(cx - 20, G - 108, 40, 40, 4, null, 'rgba(244,236,216,.5)', 2); }
+      rr(cx - 40, G - 60 + 10, 80, 20, 3, PAPER, INK, 2); label(on ? fit(d[1], 12) : d[2], cx, G - 36, 11, INK, 'center', 600);
+    });
+  };
+  DRAW.bell = function (st, t) {
+    var x = st.x, on = state.gate.escalation.trim() !== '', a = on ? sw(t, 0, 4) * 0.12 : 0;
+    rr(x - 70, G - 190, 140, 10, 3, '#4a3d2c', INK, 3); rr(x - 5, G - 190, 10, 190, 3, '#4a3d2c', INK, 3);
+    ctx.save(); ctx.translate(x, G - 180); ctx.rotate(a);
+    poly([[-8, 0], [8, 0], [34, 70], [-34, 70]], on ? COL.amber : '#807b6b', INK, 3); circ(0, 76, 6, INK, null);
+    ctx.restore();
+    if (on) line(x, G - 100, x, G - 30, '#c9a14a', 3); else { line(x, G - 100, x, G - 80, '#8a8678', 3); label('no rope', x + 40, G - 70, 11, PAPER); }
+  };
+  DRAW.lever = function (st, t) {
+    var x = st.x, c = state.gate.controls, stop = state.gate.stopCondition.trim() !== '';
+    rr(x - 70, G - 80, 140, 80, 6, '#3d4047', INK, 3);
+    ['review', 'rollback', 'logging', 'limits'].forEach(function (k, i) { circ(x - 45 + i * 30, G - 62, 8, c[k] ? COL.green : '#55202a', INK, 2); });
+    line(x, G - 30, x + (stop ? -24 : 24), G - 120, '#c9c3b0', 8); line(x, G - 30, x + (stop ? -24 : 24), G - 120, INK, 3); circ(x + (stop ? -24 : 24), G - 124, 11, COL.red, INK, 3);
+    label(stop ? 'way back written' : 'no way back', x, G - 14, 11, PAPER, 'center', 600);
+  };
+  DRAW.door = function (st, t) {
+    var x = st.x, gs = world().gate, open = gs.open, th = THEME.gate;
+    rr(x - 130, G - 290, 260, 290, 10, '#4a3d6a', INK, 5);
+    ctx.beginPath(); ctx.arc(x, G - 190, 80, Math.PI, 0); ctx.lineTo(x + 80, G); ctx.lineTo(x - 80, G); ctx.closePath();
+    ctx.fillStyle = open ? '#ffe9a8' : '#201a33'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    if (open) { var g = ctx.createRadialGradient(x, G - 130, 10, x, G - 130, 220); g.addColorStop(0, 'rgba(255,240,180,.8)'); g.addColorStop(1, 'rgba(255,240,180,0)'); ctx.fillStyle = g; ctx.fillRect(x - 240, G - 360, 480, 360); }
+    else { line(x - 80, G - 160, x + 80, G - 100, '#8d887a', 8); line(x + 80, G - 160, x - 80, G - 100, '#8d887a', 8); rr(x - 16, G - 148, 32, 34, 5, '#c9c3b0', INK, 3); }
+    gs.sockets.forEach(function (s0, i) { var a = Math.PI + (i + 0.5) * Math.PI / gs.sockets.length; var cx = x + Math.cos(a) * 108, cy = G - 190 + Math.sin(a) * 108; circ(cx, cy, 11, s0.ok ? COL.green : '#2a2236', INK, 3); if (s0.ok && !reduceMotion) circ(cx, cy, 15 + sw(t, i, 4) * 2, null, 'rgba(120,230,150,.6)', 2); });
+    if (open) { rr(x + 130, G - 18, 300, 18, 4, '#cdbd96', INK, 3); }
+  };
+  DRAW.console = function (st, t) {
+    var x = st.x, v = world().v, col = { pilot_candidate: COL.green, evidence_required: COL.amber, no_route_qualifies: COL.red, incomplete: '#7b8791' }[v.code];
+    rr(x - 80, G - 60, 160, 60, 6, '#27424d', INK, 3);
+    rr(x - 60, G - 150, 120, 84, 8, '#0b1b20', INK, 4); rr(x - 52, G - 142, 104, 68, 4, col, null);
+    ctx.globalAlpha = 0.28; for (var i = 0; i < 5; i++) rr(x - 44, G - 134 + i * 12, 70 - (i % 3) * 14, 5, 2, '#fff', null); ctx.globalAlpha = 1;
+    if (!reduceMotion) { ctx.globalAlpha = 0.12; rr(x - 52, G - 142 + ((t * 40) % 68), 104, 6, 0, '#fff', null); ctx.globalAlpha = 1; }
+    rr(x - 10, G - 66, 20, 8, 2, '#0b1b20', INK, 2);
+  };
+  function w2() { return world(); }
+
+  /* the surveyor and the guide */
+  function drawPlayer(p, t) {
+    var x = p.x, y = p.y, f = p.face, walk = Math.abs(p.vx) > 25 && p.onGround, ph = p.t * 9, leg = walk ? Math.sin(ph) * 6 : 0, bob = walk ? Math.abs(Math.sin(ph)) * 2 : 0;
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, G + 4 + (y < G ? 0 : 0), 16 - (G - y) * 0.03, 5, 0, 0, Math.PI * 2); ctx.fill();
+    line(x - 5, y - 14, x - 5 + leg, y, INK, 5); line(x + 5, y - 14, x + 5 - leg, y, INK, 5);
+    rr(x - 12, y - 38 - bob, 24, 28, 8, COL.teal, INK, 3);
+    rr(x - 12, y - 22 - bob, 24, 6, 0, '#c58a2b', null);
+    line(x + f * 12, y - 32 - bob, x + f * 20, y - 20 - bob + leg * 0.3, INK, 4);
+    circ(x + f * 22, y - 14 - bob + leg * 0.3, 5, COL.amber, INK, 2);
+    circ(x, y - 48 - bob, 12, '#efcfa6', INK, 3);
+    ctx.fillStyle = '#7b4b28'; ctx.beginPath(); ctx.ellipse(x, y - 55 - bob, 20, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    rr(x - 10, y - 68 - bob, 20, 14, 5, '#7b4b28', INK, 3);
+    circ(x + f * 5, y - 48 - bob, 1.8, INK, null);
+  }
+  function drawGuide(p, t) {
+    var gx = p.x - p.face * 38 + sw(t, 0, 2) * 3, gy = p.y - 92 + sw(t, 1, 2.5) * 6;
+    var g = ctx.createRadialGradient(gx, gy, 2, gx, gy, 26); g.addColorStop(0, 'rgba(255,240,170,.9)'); g.addColorStop(1, 'rgba(255,240,170,0)'); ctx.fillStyle = g; ctx.fillRect(gx - 30, gy - 30, 60, 60);
+    line(gx, gy - 12, gx, gy - 4, INK, 2); poly([[gx, gy - 4], [gx + 7, gy + 8], [gx, gy + 14], [gx - 7, gy + 8]], '#f6e08a', INK, 2); circ(gx, gy - 14, 3, null, INK, 2);
+  }
+
+  function drawNote(n, t) {
+    if (ui.found[n.id]) return;
+    var y = n.y - 20 + sw(t, n.x, 2.5) * 4;
+    var g = ctx.createRadialGradient(n.x, y, 2, n.x, y, 30); g.addColorStop(0, 'rgba(255,230,150,.75)'); g.addColorStop(1, 'rgba(255,230,150,0)'); ctx.fillStyle = g; ctx.fillRect(n.x - 32, y - 32, 64, 64);
+    rr(n.x - 11, y - 14, 22, 28, 3, PAPER, INK, 2.5); line(n.x - 6, y - 6, n.x + 6, y - 6, INK, 2); line(n.x - 6, y, n.x + 6, y, INK, 2); line(n.x - 6, y + 6, n.x + 2, y + 6, INK, 2);
+  }
+
+  function burst(x, y, col, n) {
+    if (reduceMotion) return;
+    for (var i = 0; i < (n || 14); i++) { var a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 140; ui.particles.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 90, life: 0.8 + Math.random() * 0.5, col: col }); }
+  }
+
+  function draw() {
+    resizeCanvas();
+    var k = cv.width / VW, zm = zoomNow(); ctx.setTransform(k * zm, 0, 0, k * zm, 0, -(VH - VH / zm) * k * zm);
+    var geo = WORLD.ROOM_GEO[ui.room], t = ui.t, cam = ui.cam;
+    drawBackground(ui.room, cam, t);
+    ctx.save(); ctx.translate(-cam, 0);
+    geo.platforms.forEach(function (pl) { drawPlatform(pl, ui.room); });
+    WORLD.stationsIn(ui.room).forEach(function (st) {
+      var fn = DRAW[st.kind]; if (fn) fn(st, t);
+      statusMark(st, st.x, G - (st.kind === 'balloon' ? 310 : (st.kind === 'door' ? 310 : (st.kind === 'vane' ? 275 : (st.kind === 'spec' ? 210 : 235)))), t);
+      if (ui.near && ui.near.id === st.id) { rr(st.x - 44, G + 34, 88, 26, 13, PAPER, INK, 3); label(st.name.length > 16 ? 'Press E' : 'Press E', st.x, G + 52, 13, INK); }
+      else label(st.name, st.x, G + 60, 13, 'rgba(255,255,255,.88)', 'center', 600);
+    });
+    geo.notes.forEach(function (n) { drawNote(n, t); });
+    drawGuide(ui.player, t); drawPlayer(ui.player, t);
+    ui.particles.forEach(function (q) { ctx.globalAlpha = Math.max(0, Math.min(1, q.life)); circ(q.x, q.y, 3, q.col, null); ctx.globalAlpha = 1; });
+    ctx.restore();
+    if (ui.noteMsg && ui.noteMsg.until > ui.t) {
+      var msg = ui.noteMsg.text, vw = viewW(), oy = VH - VH / zoomNow(), bw = Math.min(660, vw - 24), cx2 = vw / 2;
+      var fs = zoomNow() > 1 ? 15 : 17;
+      ctx.font = '600 ' + fs + 'px Georgia,serif';
+      var lines = [], cur = '';
+      msg.split(' ').forEach(function (w3) { if (ctx.measureText(cur + ' ' + w3).width > bw - 40) { lines.push(cur.trim()); cur = w3; } else cur += ' ' + w3; });
+      lines.push(cur.trim());
+      var bh = 34 + lines.length * (fs + 5);
+      rr(cx2 - bw / 2, oy + 14, bw, bh, 12, PAPER, INK, 3); label('FIELD NOTE', cx2, oy + 34, 11, COL.tealD);
+      lines.forEach(function (l, i) { ctx.font = '600 ' + fs + 'px Georgia,serif'; ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.fillText(l, cx2, oy + 56 + i * (fs + 5)); });
+    }
+  }
+
+  /* ---------- loop and input ---------- */
+  function updateParticles(dt) {
+    ui.particles.forEach(function (q) { q.vy += 420 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt; });
+    ui.particles = ui.particles.filter(function (q) { return q.life > 0; });
+  }
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    if (ui.view !== 'room') { ui.lastFrame = 0; return; }
+    var dt = ui.lastFrame ? (ts - ui.lastFrame) / 1000 : 0.016; ui.lastFrame = ts; ui.t += dt;
+    var geo = WORLD.ROOM_GEO[ui.room];
+    var frozen = !!ui.dlg;
+    if (!frozen) {
+      var inp = { left: ui.keys.left, right: ui.keys.right, jump: ui.keys.jump };
+      var wasGround = ui.player.onGround;
+      WORLD.step(ui.player, inp, dt, geo);
+      if (wasGround && !ui.player.onGround && ui.player.vy < 0) SFX.jump();
+      ui.near = WORLD.nearest(ui.player, ui.room);
+      var nn = WORLD.nearNote(ui.player, ui.room, ui.found);
+      if (nn) { ui.found[nn.id] = true; ui.noteMsg = { text: WORLD.NOTES[nn.id], until: ui.t + 7 }; burst(nn.x, nn.y, '#ffe39a', 18); SFX.note(); updateHUD(); }
+      if (ui.keys.act) { ui.keys.act = false; if (ui.near) openStation(ui.near.id); }
+    }
+    var target = Math.max(0, Math.min(geo.w - viewW(), ui.player.x - viewW() / 2));
+    ui.cam += (target - ui.cam) * (reduceMotion ? 1 : Math.min(1, dt * 6));
+    updateParticles(dt);
+    var pr = $('prompt');
+    var txt3 = ui.near ? 'Near ' + ui.near.name + '. Press E, Enter or tap it to open.' : '';
+    if (pr.textContent !== txt3) pr.textContent = txt3;
+    draw();
+  }
+
+  var KEYMAP = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'jump', w: 'jump', W: 'jump', ' ': 'jump' };
+  function typing(e) { var tg = e.target; return tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.isContentEditable); }
+  window.addEventListener('keydown', function (e) {
+    if (ui.view !== 'room' || ui.dlg || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+    var tg = e.target;
+    if (KEYMAP[e.key]) { ui.keys[KEYMAP[e.key]] = true; if (e.key === ' ' || e.key.indexOf('Arrow') === 0) e.preventDefault(); }
+    else if ((e.key === 'e' || e.key === 'E' || (e.key === 'Enter' && tg === cv))) { ui.keys.act = true; e.preventDefault(); }
+    else if (e.key === 'm' || e.key === 'M') show('map');
+  });
+  window.addEventListener('keyup', function (e) { if (KEYMAP[e.key]) ui.keys[KEYMAP[e.key]] = false; });
+  window.addEventListener('blur', function () { ui.keys = {}; });
+
+  function hold(btn, key) {
+    var on = function (e) { e.preventDefault(); ui.keys[key] = true; if (key === 'act') return; };
+    var off = function () { if (key !== 'act') ui.keys[key] = false; };
+    btn.addEventListener('pointerdown', on); btn.addEventListener('pointerup', off); btn.addEventListener('pointerleave', off); btn.addEventListener('pointercancel', off);
+  }
+  hold($('t-left'), 'left'); hold($('t-right'), 'right'); hold($('t-jump'), 'jump'); hold($('t-act'), 'act');
+
+  cv.addEventListener('click', function (e) {
+    var rect = cv.getBoundingClientRect(), zm = zoomNow(), sx = VW / rect.width / zm, wx = (e.clientX - rect.left) * sx + ui.cam, wy = (e.clientY - rect.top) * sx + (VH - VH / zm);
+    var hit = null, best = 80;
+    WORLD.stationsIn(ui.room).forEach(function (st) { var d = Math.abs(st.x - wx); if (d < best && wy > 40 && wy < G + 70) { best = d; hit = st; } });
+    if (hit) { ui.player.x = Math.max(30, hit.x - 36); openStation(hit.id); } else cv.focus({ preventScroll: true });
+  });
+  /* a small celebration when the gate opens */
+  var gateWas = false;
+  var origAfter = afterChange;
+  afterChange = function (quiet) {
+    origAfter(quiet);
+    var open = world().gate.open;
+    if (open && !gateWas && !quiet) { toast('Every socket is lit. Passing the gate makes a route a pilot candidate. It does not approve production.', 'good', 'The Launch Gate opened.'); SFX.gate(); if (ui.view === 'room' && ui.room === 'gate') burst(ui.player.x, ui.player.y - 60, '#ffe39a', 40); }
+    gateWas = open;
+  };
+
+  /* ---------- boot ---------- */
+  buildMap();
+  $('rooms-list').innerHTML = ROOMS.map(function (rm) { return '<li><b><span class="n">' + rm.no + '</span>' + h(rm.name) + '</b><span class="small muted">' + h(rm.goal) + '</span></li>'; }).join('');
+  $('btn-menu').addEventListener('click', openMenu);
+  $('btn-sound').addEventListener('click', function () { ui.sound = !ui.sound; if (ui.sound) SFX.good(); updateHUD(); });
+  $('btn-plain').addEventListener('click', function () { show(ui.view === 'plain' ? 'map' : 'plain'); });
+  afterChange(true);
+  show('title');
+  requestAnimationFrame(frame);
+  window.__atlas = { get state() { return state; }, ui: ui, show: show, enterRoom: enterRoom, openStation: openStation, loadState: loadState, world: world };
 })();
+
 </script>
 </body>
 </html>

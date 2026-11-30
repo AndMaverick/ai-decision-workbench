@@ -8,6 +8,23 @@ The AI Decision Workbench helps product leaders, founders, and operators decide 
 
 This is for the moment before a team commits budget, signs a vendor contract, or puts an unproven system in front of users.
 
+## Walk through the decision
+
+The Decision Atlas turns the Workbench into a world you explore. A client arrives with an AI idea and walks six rooms. Every choice changes what they find next.
+
+1. **The Signal Room.** Find the real problem under the "we should use AI" pitch, and grade how you know it is real.
+2. **The Workflow Floor.** Put the steps on a belt. Decide where a model acts, where software acts, and where a person stays responsible. Write the Model, Action, Orchestration map.
+3. **The Model Market.** Compare build, buy and redesign against your own constraints. Choose, say why, and tick only the checks you actually did.
+4. **The Failure Garden.** Meet edge cases, wrong but plausible outputs, privacy surprises, vendor dependence, hidden operating cost and drift before launch does.
+5. **The Launch Gate.** Set the bar, the evidence, the owners, the escalation path and the way back. The gate stays closed and shows exactly what is missing.
+6. **The Control Room.** Leave with a decision brief, a risk register, a prototype plan and a 30 day sequence.
+
+The world responds to what you decide. Choose a route because the demo looked fast and never check the exit, and the Tether in the Failure Garden grows thick. Skip the evaluation and the gate stays shut. Give a step that changes a record to a model with no one watching, and the verdict will not call it a pilot candidate.
+
+Every consequence is a written rule you can read in the code. There is no score, and nothing in the world invents a number. The costs are the ones you enter. A lit room means you made the decisions in it, not that they were right.
+
+Prefer a form? The plain view shows every room and every consequence in reading order. Everything in the world is also a button in a list under the room, so it works with a keyboard and on a phone.
+
 ## What you leave with
 
 - A clear description of the workflow and the business result it must improve
@@ -15,7 +32,10 @@ This is for the moment before a team commits budget, signs a vendor contract, or
 - Monthly operating estimates and first year costs, including setup
 - A Model, Action, Orchestration map of how the proposed system works
 - A quality threshold, evaluation requirement, and written stop condition
-- Named business and operating owners
+- Named business and operating owners, and a written escalation path
+- A risk register with a severity, status, owner and next step for every failure the walk found
+- A prototype plan: what is in scope, what stays with people and software, how it will be judged, and the controls that ship with it
+- A 30 day sequence that ends each week with a decision point
 - A downloadable decision brief and a machine readable record of its assumptions
 
 The result is not an AI recommendation generated from a vague prompt. It is a decision record built from explicit assumptions that your team can inspect, challenge, and revise.
@@ -74,17 +94,26 @@ The Workbench reflects the same concerns found in AndMaverick’s public technic
 
 Open `index.html` in a current browser.
 
+Walk with the arrow keys or A and D. Jump with Space. Press E near anything to open it. Press M for the map. On a phone, use the buttons under the room. The plain view and the station list are there if you would rather not walk.
+
 No account, API key, model call, package installation, or server is required. Calculations run in the browser. Your entries stay on your device unless you choose to export them.
 
 ## Check the arithmetic
 
-The calculations live in one clearly marked block inside `index.html`, and the tests load that same block. Run them with Node 18 or newer:
+The calculations and the consequence rules live in three clearly marked blocks inside `index.html`: `CORE` for the arithmetic and the evidence gate, `ATLAS` for the consequences, the risk register and the plans, and `WORLD` for the rooms and the walking. The tests load those same blocks. Run them with Node 18 or newer:
 
 ```bash
 node --test
 ```
 
-They cover the labor baseline, first year cost, the exact boundaries of the quality threshold and the setup budget, the synthetic scenario, and the rule that a favorable estimate alone never reaches pilot candidate. They also check that exported briefs escape what a user types.
+They cover the labor baseline, first year cost, the exact boundaries of the quality threshold and the setup budget, the synthetic scenario, and the rule that a favorable estimate alone never reaches pilot candidate. They also check that exported briefs escape what a user types, that each consequence fires when it should and not otherwise, that a saved record restores every entry, that every typed field has a place in the world, and that the walking physics keep the player inside the room.
+
+An optional browser check drives the real page with keyboard input. It needs Playwright, which the project does not install:
+
+```bash
+npx playwright install chromium
+node tests/browser-check.js
+```
 
 ## The course
 
