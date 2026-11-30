@@ -17,10 +17,20 @@ test('the committed pages match what src/ builds', () => {
   });
 });
 
-test('the Leland page does not mention the MAO Index', () => {
-  const html = build('leland');
-  assert.ok(!/mao-index/i.test(html), 'no MAO Index link');
-  assert.ok(!/MAO Index/.test(html), 'no MAO Index wording');
+test('the main and Leland pages do not mention the MAO Index', () => {
+  ['main', 'leland'].forEach((name) => {
+    const html = build(name);
+    assert.ok(!/mao-index/i.test(html), name + ': no MAO Index link');
+    assert.ok(!/MAO Index/.test(html), name + ': no MAO Index wording');
+  });
+});
+
+test('the main page keeps the AndMaverick brand and has no audience lead in', () => {
+  const html = build('main');
+  assert.ok(html.includes('<div class="eyebrow">AndMaverick</div>'));
+  assert.ok(html.includes('Decision Atlas by AndMaverick LLC'));
+  assert.ok(!html.includes('Here from Leland?') && !html.includes('Came from the MAO Index?'));
+  assert.ok(!/joinleland/.test(html));
 });
 
 test('the Leland page carries no outside brand, repository link, payment link or email', () => {

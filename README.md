@@ -98,11 +98,11 @@ Walk with the arrow keys or A and D. Jump with Space. Press E near anything to o
 
 No account, API key, model call, package installation, or server is required. Calculations run in the browser. Your entries stay on your device unless you choose to export them.
 
-## Two pages, one source
+## Three pages, one source
 
-The Atlas ships as two single file pages built from the same source in `src/`. `index.html` is the page for people who find it through Leland, with a short Leland lead in on the title screen. It carries no AndMaverick branding, no repository link, no payment link and no email address. Its only outside link sends booking and payment to Leland. `mao/index.html` is the same Atlas for people who arrive from the MAO Index, with its own lead in, the direct payment links, and a link back at the end. The Atlas itself is identical.
+The Atlas ships as three single file pages built from the same source in `src/`. `index.html` is the AndMaverick page. `mao/index.html` is the same Atlas for people who arrive from the MAO Index, with a short lead in and a link back at the end. `leland/index.html` is a separate page for one audience: it carries no AndMaverick branding, no repository link, no payment link and no email address, and its only outside link sends booking and payment to Leland. The Atlas itself is identical in all three.
 
-Edit the files in `src/`, then run `node build.js` to rewrite both pages. A test fails if either page no longer matches its source, so the two cannot drift apart.
+Edit the files in `src/`, then run `node build.js` to rewrite the pages. A test fails if any page no longer matches its source, so they cannot drift apart.
 
 ## Check the arithmetic
 

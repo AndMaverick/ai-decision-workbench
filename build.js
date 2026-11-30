@@ -1,6 +1,6 @@
 'use strict';
 // Builds the two single file pages from the sources in src/.
-//   node build.js          writes index.html and mao/index.html
+//   node build.js          writes index.html, leland/index.html and mao/index.html
 //   node build.js --check  exits 1 if either file differs from the sources
 // No dependencies. Edit src/, then run this, then run the tests.
 const fs = require('node:fs');
@@ -26,9 +26,13 @@ const PAY_NONE = "{ readout: '', brief: '', gate: '', counsel: '' }";
 
 const MAIL_DIRECT = "'mailto:andrew@andmaverick.com?subject=Decision%20Atlas%20readout'";
 
+const BRAND_TITLE = 'Decision Atlas by AndMaverick';
+const BRAND_FOOTER = 'Decision Atlas by AndMaverick LLC. MIT licensed.';
+
 const VARIANTS = {
-  leland: { file: 'index.html', leadin: LELAND_LEADIN, note: "''", blocks: 'leland', title: 'The Decision Atlas | Andrew Quillen on Leland', eyebrow: 'A decision exercise on Leland', footer: 'The Decision Atlas by Andrew Quillen, coach on Leland. MIT licensed.', pay: PAY_NONE, mail: "''", book: "'https://www.joinleland.com/coach/andrew-quillen/ai-services'" },
-  mao: { file: path.join('mao', 'index.html'), leadin: MAO_LEADIN, note: MAO_NOTE, blocks: 'direct', title: 'Decision Atlas by AndMaverick', eyebrow: 'AndMaverick', footer: 'Decision Atlas by AndMaverick LLC. MIT licensed.', pay: PAY_DIRECT, mail: MAIL_DIRECT, book: "''" }
+  main: { file: 'index.html', leadin: '', note: "''", blocks: 'direct', title: BRAND_TITLE, eyebrow: 'AndMaverick', footer: BRAND_FOOTER, pay: PAY_DIRECT, mail: MAIL_DIRECT, book: "''" },
+  leland: { file: path.join('leland', 'index.html'), leadin: LELAND_LEADIN, note: "''", blocks: 'leland', title: 'The Decision Atlas | Andrew Quillen on Leland', eyebrow: 'A decision exercise on Leland', footer: 'The Decision Atlas by Andrew Quillen, coach on Leland. MIT licensed.', pay: PAY_NONE, mail: "''", book: "'https://www.joinleland.com/coach/andrew-quillen/ai-services'" },
+  mao: { file: path.join('mao', 'index.html'), leadin: MAO_LEADIN, note: MAO_NOTE, blocks: 'direct', title: BRAND_TITLE, eyebrow: 'AndMaverick', footer: BRAND_FOOTER, pay: PAY_DIRECT, mail: MAIL_DIRECT, book: "''" }
 };
 
 function keepBlocks(text, keep) {

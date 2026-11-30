@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Decision Atlas | Andrew Quillen on Leland</title>
+<title>Decision Atlas by AndMaverick</title>
 <meta name="description" content="A world you walk through to decide whether an AI idea has earned a pilot. Every choice changes what you find next. Runs entirely in your browser.">
 <style>
 :root{
@@ -236,10 +236,9 @@ fieldset.pick legend{font-weight:600;font-size:.92rem;margin-bottom:6px;padding:
     <div class="wrap">
       <div class="hero">
         <div>
-          <div class="eyebrow">A decision exercise on Leland</div>
+          <div class="eyebrow">AndMaverick</div>
           <h1>The Decision Atlas</h1>
           <p class="lede">A world you walk through to decide whether an AI idea has earned a pilot. Every choice changes what you find in the next room.</p>
-          <p class="small muted" style="margin-top:10px">Here from Leland? Bring one real AI idea from your own work. The Atlas shows what it would take to earn a pilot, and you leave with a decision brief you can take to your team.</p>
           <p style="margin-top:14px;max-width:40em">Bring a real opportunity. Skip the evaluation and the Launch Gate stays shut and shows what is missing. Pick a vendor because the demo looked fast and the Failure Garden grows something you will have to deal with. Leave with a decision brief, a risk register, a prototype plan and a 30 day sequence.</p>
           <p class="small muted">Everything runs in this page. No account, no model call, no server. Your entries stay on your device unless you download them.</p>
           <div class="btns">
@@ -255,7 +254,7 @@ fieldset.pick legend{font-weight:600;font-size:.92rem;margin-bottom:6px;padding:
         <p class="small muted" style="max-width:46em">Built around the Model, Action, Orchestration framework by Andrew Quillen, who worked on product and content strategy at OpenAI during the GPT-2 and GPT-3 years and served as a hiring manager. At Spotify, he led AI Product Experience. At Coinbase, he advised on AI strategy.</p>
       </div>
       <p class="limits">This tool helps teams organize a decision. It does not conduct a security review, certify compliance, test source code, validate vendor claims, or authorize deployment. Review privacy, security, legal and operational requirements with the owners responsible for them.</p>
-      <footer class="site">The Decision Atlas by Andrew Quillen, coach on Leland. MIT licensed.</footer>
+      <footer class="site">Decision Atlas by AndMaverick LLC. MIT licensed.</footer>
     </div>
   </section>
 
@@ -1547,12 +1546,28 @@ const WORLD = (function (WB, ATLAS) {
   function stressHTML() {
     return '<div class="stress">' + ATLAS.stressTests(state).map(function (c) { return '<div class="card"><h3>' + h(c.title) + '</h3><p>' + h(c.text) + '</p></div>'; }).join('') + '</div>';
   }
-  /* Leland page: booking and payment stay on Leland. No prices, no outside payment, no email. */
-  var LELAND_BOOK = 'https://www.joinleland.com/coach/andrew-quillen/ai-services';
+  /* Stripe Payment Links, one per written offer. Plain outbound anchors, no scripts, no network calls.
+     Leave a value empty and that offer falls back to email. */
+  var PAY = { readout: 'https://buy.stripe.com/dRmeVd08R5E0foKbEJb7y0m', brief: 'https://buy.stripe.com/3cIcN508R9Ug5Oa6kpb7y0n', gate: 'https://buy.stripe.com/3cIcN5aNv0jG1xU4chb7y0o', counsel: 'https://buy.stripe.com/7sYbJ1g7P1nK6SegZ3b7y0p' };
+  var MAIL = 'mailto:andrew@andmaverick.com?subject=Decision%20Atlas%20readout';
+  function buyLink(key, label) {
+    var url = PAY[key];
+    if (/^https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]+$/.test(url)) {
+      return '<a class="btn primary" href="' + url + '" target="_blank" rel="noopener noreferrer">' + h(label) + '</a>';
+    }
+    return '<a class="btn" href="' + MAIL + '">Ask about this</a>';
+  }
+  function payOpen() { return Object.keys(PAY).some(function (k) { return /^https:\/\/buy\.stripe\.com\//.test(PAY[k]); }); }
   function offersHTML() {
-    return '<div class="offers"><h3>Take it to a real review</h3><p>The Atlas organizes the decision. If you want your actual system, assumptions and evidence reviewed, book a session with Andrew on Leland. Booking and payment happen there, and nothing you entered in the Atlas is sent with it.</p>' +
-      '<div class="buy"><a class="btn primary" href="' + LELAND_BOOK + '" target="_blank" rel="noopener noreferrer">Book on Leland</a></div>' +
-      '</div>';
+    function row(key, title, price, text) {
+      return '<li><strong>' + h(title) + ', ' + h(price) + ':</strong> ' + h(text) + '<div class="buy">' + buyLink(key, 'Buy for ' + price) + '</div></li>';
+    }
+    return '<div class="offers"><h3>Commission an expert readout</h3><p>The Atlas organizes the decision. Andrew can review the specific system, assumptions and evidence with your team. Each offer has a fixed price and a defined scope.' + (payOpen() ? ' You can pay for any of them here.' : '') + '</p><ul>' +
+      row('readout', 'AI Architecture Readout', '$500', 'one workflow, a concise Model, Action, Orchestration readout, and the next design gate.') +
+      row('brief', 'Build or Buy Decision Brief', '$1,000', 'a written comparison of the options, their assumptions, and a bounded pilot recommendation.') +
+      row('gate', 'AI Evaluation and Release Gate', '$2,000', 'review of one workflow, an evaluation plan, failure cases, ownership, and release criteria.') +
+      row('counsel', 'Monthly AI Operating Counsel', '$3,500', 'eight hours over 30 days for linked product, architecture, evaluation, governance and economics decisions.') +
+      '</ul><p class="small muted">See what the $500 readout looks like first: <a href="https://github.com/AndMaverick/ai-decision-workbench/blob/main/examples/architecture-readout-sample.md" target="_blank" rel="noopener noreferrer">a sample readout on the synthetic example</a>.</p><p class="small muted">Async review, preparation, written work, and any live session are included within the purchased time. Monthly counsel is a one time purchase; clients rebook when they want another month. ' + (payOpen() ? 'Payment is handled by Stripe on its own page, and nothing you entered in the Atlas is sent with it.' : '') + ' Questions first? <a href="' + MAIL + '">andrew@andmaverick.com</a></p>' + '' + '</div>';
   }
   function downloadButtons() {
     return '<div class="btns noprint"><button type="button" class="primary" data-action="dl-brief">Download the decision brief</button><button type="button" data-action="dl-register">Download the risk register (CSV)</button><button type="button" data-action="dl-plan">Download the plan (Markdown)</button><button type="button" data-action="dl-record">Download the record (JSON)</button></div>';
