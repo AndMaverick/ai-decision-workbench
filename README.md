@@ -100,7 +100,7 @@ No account, API key, model call, package installation, or server is required. Ca
 
 ## Two pages, one source
 
-The Atlas ships as two single file pages built from the same source in `src/`. `index.html` is the page for people who find it through Leland. `mao/index.html` is the same Atlas for people who arrive from the MAO Index, with a short lead in on the title screen and a link back at the end. Nothing else differs.
+The Atlas ships as two single file pages built from the same source in `src/`. `index.html` is the page for people who find it through Leland, with a short Leland lead in on the title screen. `mao/index.html` is the same Atlas for people who arrive from the MAO Index, with its own lead in and a link back at the end. Nothing else differs.
 
 Edit the files in `src/`, then run `node build.js` to rewrite both pages. A test fails if either page no longer matches its source, so the two cannot drift apart.
 

@@ -23,6 +23,15 @@ test('the Leland page does not mention the MAO Index', () => {
   assert.ok(!/MAO Index/.test(html), 'no MAO Index wording');
 });
 
+test('each page greets its own audience and not the other', () => {
+  const leland = build('leland');
+  const mao = build('mao');
+  assert.ok(leland.includes('Here from Leland?'));
+  assert.ok(!leland.includes('Came from the MAO Index?'));
+  assert.ok(mao.includes('Came from the MAO Index?'));
+  assert.ok(!mao.includes('Here from Leland?'));
+});
+
 test('the MAO Index page links to the Index and says why the Atlas exists', () => {
   const html = build('mao');
   assert.equal(html.split(MAO_URL).length - 1, 1, 'exactly one link to the Index');

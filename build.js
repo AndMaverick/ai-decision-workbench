@@ -17,8 +17,12 @@ const MAO_NOTE = "'<p class=\"small muted\">Want the organization wide view? Tak
   "        '<a href=\"https://www.andmaverick.com/mao-index\" target=\"_blank\" rel=\"noopener noreferrer\">MAO Index</a>, ' +\n" +
   "        'a fifteen question assessment of Model, Action and Orchestration.</p>'";
 
+const LELAND_LEADIN =
+  '          <p class="small muted" style="margin-top:10px">Here from Leland? Bring one real AI idea from your own work. ' +
+  'The Atlas shows what it would take to earn a pilot, and you leave with a decision brief you can take to your team.</p>\n';
+
 const VARIANTS = {
-  leland: { file: 'index.html', leadin: '', note: "''" },
+  leland: { file: 'index.html', leadin: LELAND_LEADIN, note: "''" },
   mao: { file: path.join('mao', 'index.html'), leadin: MAO_LEADIN, note: MAO_NOTE }
 };
 
