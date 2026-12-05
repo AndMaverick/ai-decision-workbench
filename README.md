@@ -143,3 +143,22 @@ Each offer's scope, inputs, and boundary are written out in [`OFFERS.md`](OFFERS
 This tool helps teams organize a decision. It does not conduct a security review, certify compliance, test source code, validate vendor claims, or authorize deployment. Review privacy, security, legal, and operational requirements with the owners responsible for them.
 
 **Make the decision before the spend.**
+
+<!-- connected-work:start -->
+## Connected work
+
+Part of **Judgment** in the AndMaverick body of work. What to build, buy, fund or stop, decided before the spend.
+
+**Read:**
+
+- [The Job Nobody Has Yet](https://blog.andmaverick.com/the-job-nobody-has-yet)
+
+**Next to this:**
+
+- [build.buy](https://github.com/AndMaverick/build.buy). The workbench frames build, buy, redesign or stop. build.buy runs the five-year numbers.
+- [roi.lens](https://github.com/AndMaverick/roi.lens). The workbench puts the decision on one page. roi.lens supplies the range behind the return.
+
+**The problem area behind it:** capital allocation. Built independently, with no employer or client material.
+
+[The whole map](https://github.com/AndMaverick/AndMaverick#how-it-connects)
+<!-- connected-work:end -->
